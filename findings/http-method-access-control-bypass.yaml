@@ -1,0 +1,9 @@
+id: "http-method-access-control-bypass"
+name: "Access Control Bypass via HTTP Method"
+description: "Access control that only gates the HTTP method it expects can be bypassed by sending the same request with another method."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-284-improper-access-control/http-method-access-control-bypass/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 8.8
+cwe_id: "CWE-650"
+owasp: "API5:2023"
+tags: ["access-control"]

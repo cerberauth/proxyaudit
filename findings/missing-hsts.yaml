@@ -1,0 +1,9 @@
+id: "missing-hsts"
+name: "Strict-Transport-Security Header Missing"
+description: "The response does not set a Strict-Transport-Security header, or sets a weak one, so browsers do not remember to use HTTPS only."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/missing-hsts/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 0.0
+cwe_id: "CWE-16"
+owasp: "API8:2023"
+tags: ["security-headers", "tls"]

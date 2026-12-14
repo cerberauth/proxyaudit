@@ -21,6 +21,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/checks/ratelimit/rlprobe"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
@@ -29,7 +30,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("oversized_header", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("oversized_header", checkYAML)
 
 // headerBytes is the size of the single oversized header value — above
 // common proxy caps, far below anything that could itself exhaust memory.

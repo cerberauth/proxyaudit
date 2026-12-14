@@ -14,6 +14,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -23,7 +24,7 @@ var errNoCertificate = errors.New("no certificate available from probe.tls_info"
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("certificate", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("certificate", checkYAML)
 
 // ExpiryWarningWindow flags a certificate that is still valid but expires
 // soon enough to be an operational risk.
@@ -38,6 +39,14 @@ const (
 	CodeExpiresSoon      = "certificate.expires_soon"
 	CodeOCSPNotStapled   = "certificate.ocsp_not_stapled"
 )
+
+var codeFindings = map[string]harnessx.FindingID{
+	CodeSelfSigned:       "tls-certificate-untrusted",
+	CodeUntrustedChain:   "tls-certificate-untrusted",
+	CodeHostnameMismatch: "tls-certificate-hostname-mismatch",
+	CodeExpired:          "tls-certificate-expired",
+	CodeNotYetValid:      "tls-certificate-expired",
+}
 
 func isSelfSigned(cert *x509.Certificate) bool {
 	return bytes.Equal(cert.RawIssuer, cert.RawSubject) && cert.CheckSignature(cert.SignatureAlgorithm, cert.RawTBSCertificate, cert.Signature) == nil
@@ -61,7 +70,8 @@ func observation(code, title, description, evidence string, metadata map[string]
 		metadata = map[string]string{}
 	}
 	metadata[probebase.MetadataCode] = code
-	return harnessx.Observation{Title: title, Description: description, Evidence: evidence, Metadata: metadata}
+	finding, ok := codeFindings[code]
+	return harnessx.Observation{FindingID: finding, Title: title, Description: description, Evidence: evidence, Metadata: metadata, Informational: !ok}
 }
 
 var Check = checkdef.NewCheck(Def, func(_ context.Context, target harnessx.Target, store harnessx.ResultStore) (harnessx.Result, error) {

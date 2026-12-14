@@ -19,10 +19,10 @@ cloud metadata service.
   contacts it directly — only the proxy does, and only if it forwards.
 </Aside>
 
-| Check ID | Title | CVSS 4.0 | CWE | OWASP |
-| --- | --- | --- | --- | --- |
-| `proxy.ssrf.open_forward_proxy` | Open Forward Proxy / SSRF via Absolute-URI Request | 8.8 | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | API7:2023 |
-| `proxy.ssrf.internal_target_access` | SSRF Reaches Internal Hosts via the Proxy | 9.9 | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | API7:2023 |
+| Check ID | Title | Finding | CVSS 4.0 | CWE | OWASP |
+| --- | --- | --- | --- | --- | --- |
+| `proxy.ssrf.open_forward_proxy` | Open Forward Proxy / SSRF via Absolute-URI Request | [`open-forward-proxy`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-918-server-side-request-forgery/open-forward-proxy/) | 8.8 | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | API7:2023 |
+| `proxy.ssrf.internal_target_access` | SSRF Reaches Internal Hosts via the Proxy | [`ssrf-internal-access`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-918-server-side-request-forgery/ssrf-internal-access/) | 9.9 | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | API7:2023 |
 
 ## `proxy.ssrf.open_forward_proxy`
 

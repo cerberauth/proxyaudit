@@ -3,16 +3,19 @@ title: TLS / Transport
 description: Protocol version, cipher strength/forward secrecy, certificate chain/expiry/hostname, OCSP stapling, Heartbleed, DROWN, ROBOT, HTTPS redirect, and HSTS.
 ---
 
-| Check ID | Title | CVSS 4.0 | CWE | OWASP |
-| --- | --- | --- | --- | --- |
-| `proxy.tls.protocol_version` | Weak TLS Protocol Version Accepted | 6.9 | [CWE-326](https://cwe.mitre.org/data/definitions/326.html) | API8:2023 |
-| `proxy.tls.cipher_strength` | Weak Cipher Suite or Missing Forward Secrecy | 6.9 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) | API8:2023 |
-| `proxy.tls.certificate` | Certificate Chain, Expiry, Hostname, or OCSP Stapling Issue | 6.9 | [CWE-295](https://cwe.mitre.org/data/definitions/295.html) | API8:2023 |
-| `proxy.tls.heartbleed` | Heartbleed (CVE-2014-0160) | 8.7 | [CWE-125](https://cwe.mitre.org/data/definitions/125.html) | API8:2023 |
-| `proxy.tls.drown` | SSLv2 Enabled (DROWN, CVE-2016-0800) | 8.2 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) | API8:2023 |
-| `proxy.tls.robot` | RSA Padding Oracle (ROBOT) | 8.2 | [CWE-203](https://cwe.mitre.org/data/definitions/203.html) | API8:2023 |
-| `proxy.tls.https_redirect` | Missing HTTP to HTTPS Redirect | 6.9 | [CWE-319](https://cwe.mitre.org/data/definitions/319.html) | API8:2023 |
-| `proxy.tls.hsts` | Missing or Weak Strict-Transport-Security Header | 0 (informational) | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) | API8:2023 |
+| Check ID | Title | Finding | CVSS 4.0 | CWE | OWASP |
+| --- | --- | --- | --- | --- | --- |
+| `proxy.tls.protocol_version` | Weak TLS Protocol Version Accepted | [`tls-deprecated-protocol`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-deprecated-protocol/) | 6.9 | [CWE-326](https://cwe.mitre.org/data/definitions/326.html) | API8:2023 |
+| `proxy.tls.cipher_strength` | Weak Cipher Suite or Missing Forward Secrecy | [`tls-weak-cipher`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-weak-cipher/) | 6.9 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) | API8:2023 |
+| `proxy.tls.cipher_strength` | Weak Cipher Suite or Missing Forward Secrecy | [`tls-forward-secrecy-missing`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-forward-secrecy-missing/) | 6.9 | [CWE-326](https://cwe.mitre.org/data/definitions/326.html) | API8:2023 |
+| `proxy.tls.certificate` | Certificate Chain, Expiry, Hostname, or OCSP Stapling Issue | [`tls-certificate-untrusted`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-certificate-untrusted/) | 6.9 | [CWE-295](https://cwe.mitre.org/data/definitions/295.html) | API8:2023 |
+| `proxy.tls.certificate` | Certificate Chain, Expiry, Hostname, or OCSP Stapling Issue | [`tls-certificate-expired`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-certificate-expired/) | 6.9 | [CWE-298](https://cwe.mitre.org/data/definitions/298.html) | API8:2023 |
+| `proxy.tls.certificate` | Certificate Chain, Expiry, Hostname, or OCSP Stapling Issue | [`tls-certificate-hostname-mismatch`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-certificate-hostname-mismatch/) | 6.9 | [CWE-297](https://cwe.mitre.org/data/definitions/297.html) | API8:2023 |
+| `proxy.tls.heartbleed` | Heartbleed (CVE-2014-0160) | [`tls-heartbleed`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-heartbleed/) | 8.7 | [CWE-125](https://cwe.mitre.org/data/definitions/125.html) | API8:2023 |
+| `proxy.tls.drown` | SSLv2 Enabled (DROWN, CVE-2016-0800) | [`tls-drown`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-drown/) | 8.2 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) | API8:2023 |
+| `proxy.tls.robot` | RSA Padding Oracle (ROBOT) | [`tls-robot`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-robot/) | 8.2 | [CWE-203](https://cwe.mitre.org/data/definitions/203.html) | API8:2023 |
+| `proxy.tls.https_redirect` | Missing HTTP to HTTPS Redirect | [`tls-cleartext-http`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-cleartext-http/) | 6.9 | [CWE-319](https://cwe.mitre.org/data/definitions/319.html) | API8:2023 |
+| `proxy.tls.hsts` | Missing or Weak Strict-Transport-Security Header | [`missing-hsts`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/missing-hsts/) | 0 (informational) | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) | API8:2023 |
 
 ## `proxy.tls.protocol_version`
 

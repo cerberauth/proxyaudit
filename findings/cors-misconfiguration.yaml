@@ -1,0 +1,9 @@
+id: "cors-misconfiguration"
+name: "CORS Misconfiguration"
+description: "Cross-Origin Resource Sharing headers that reflect arbitrary origins, allow credentials with a wildcard, accept the null origin or are missing on an API."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/cors-misconfiguration/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 7.1
+cwe_id: "CWE-942"
+owasp: "API8:2023"
+tags: ["cors"]

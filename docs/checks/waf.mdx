@@ -11,11 +11,11 @@ These checks validate the filtering layer in front of the backend, not the backe
   A target with no WAF at all is reported by `proxy.waf.baseline_payloads` for every payload category. A filter that answers `200` with a block page can't be told apart from a pass-through, since detection is status-based.
 </Aside>
 
-| Check ID | Title | CVSS 4.0 | CWE | OWASP |
-| --- | --- | --- | --- | --- |
-| `proxy.waf.baseline_payloads` | Baseline Attack Payloads Not Blocked | 6.9 | [CWE-693](https://cwe.mitre.org/data/definitions/693.html) | API8:2023 |
-| `proxy.waf.encoding_bypass` | WAF Bypassed via Payload Encoding | 6.9 | [CWE-693](https://cwe.mitre.org/data/definitions/693.html) | API8:2023 |
-| `proxy.waf.content_type_consistency` | Inconsistent WAF Filtering Across Content Types | 6.9 | [CWE-693](https://cwe.mitre.org/data/definitions/693.html) | API8:2023 |
+| Check ID | Title | Finding | CVSS 4.0 | CWE | OWASP |
+| --- | --- | --- | --- | --- | --- |
+| `proxy.waf.baseline_payloads` | Baseline Attack Payloads Not Blocked | [`waf-baseline-payloads-not-blocked`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/waf-baseline-payloads-not-blocked/) | 6.9 | [CWE-693](https://cwe.mitre.org/data/definitions/693.html) | API8:2023 |
+| `proxy.waf.encoding_bypass` | WAF Bypassed via Payload Encoding | [`waf-encoding-bypass`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/waf-encoding-bypass/) | 6.9 | [CWE-693](https://cwe.mitre.org/data/definitions/693.html) | API8:2023 |
+| `proxy.waf.content_type_consistency` | Inconsistent WAF Filtering Across Content Types | [`waf-content-type-inconsistency`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/waf-content-type-inconsistency/) | 6.9 | [CWE-693](https://cwe.mitre.org/data/definitions/693.html) | API8:2023 |
 
 ## `proxy.waf.baseline_payloads`
 

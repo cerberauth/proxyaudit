@@ -3,16 +3,18 @@ title: HTTP Security Headers
 description: CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, banner disclosure, cookie flags, and CORS.
 ---
 
-| Check ID | Title | CVSS 4.0 | CWE | OWASP |
-| --- | --- | --- | --- | --- |
-| `proxy.headers.csp` | Content-Security-Policy Header Missing | 5.1 | [CWE-1021](https://cwe.mitre.org/data/definitions/1021.html) | API8:2023 |
-| `proxy.headers.frame_options` | Clickjacking Protection Missing | 5.1 | [CWE-1021](https://cwe.mitre.org/data/definitions/1021.html) | API8:2023 |
-| `proxy.headers.content_type_options` | X-Content-Type-Options Header Missing | 5.1 | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) | API8:2023 |
-| `proxy.headers.referrer_policy` | Referrer-Policy Header Missing | 0 (informational) | [CWE-200](https://cwe.mitre.org/data/definitions/200.html) | API8:2023 |
-| `proxy.headers.permissions_policy` | Permissions-Policy Header Missing | 0 (informational) | [CWE-1021](https://cwe.mitre.org/data/definitions/1021.html) | API8:2023 |
-| `proxy.headers.server_banner` | Server/X-Powered-By Banner Discloses Software or Version | 6.9 | [CWE-200](https://cwe.mitre.org/data/definitions/200.html) | API7:2023 |
-| `proxy.headers.cookie_flags` | Cookie Missing Secure, HttpOnly, or SameSite | 5.1 | [CWE-1004](https://cwe.mitre.org/data/definitions/1004.html) | API8:2023 |
-| `proxy.headers.cors` | CORS Misconfiguration | 6.9 | [CWE-942](https://cwe.mitre.org/data/definitions/942.html) | API8:2023 |
+| Check ID | Title | Finding | CVSS 4.0 | CWE | OWASP |
+| --- | --- | --- | --- | --- | --- |
+| `proxy.headers.csp` | Content-Security-Policy Header Missing | [`missing-content-security-policy`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/missing-content-security-policy/) | 5.1 | [CWE-1021](https://cwe.mitre.org/data/definitions/1021.html) | API8:2023 |
+| `proxy.headers.frame_options` | Clickjacking Protection Missing | [`clickjacking-protection-missing`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/clickjacking-protection-missing/) | 5.1 | [CWE-1021](https://cwe.mitre.org/data/definitions/1021.html) | API8:2023 |
+| `proxy.headers.content_type_options` | X-Content-Type-Options Header Missing | [`missing-x-content-type-options`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/missing-x-content-type-options/) | 5.1 | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) | API8:2023 |
+| `proxy.headers.referrer_policy` | Referrer-Policy Header Missing | [`missing-referrer-policy`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/missing-referrer-policy/) | 0 (informational) | [CWE-200](https://cwe.mitre.org/data/definitions/200.html) | API8:2023 |
+| `proxy.headers.permissions_policy` | Permissions-Policy Header Missing | [`missing-permissions-policy`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/missing-permissions-policy/) | 0 (informational) | [CWE-1021](https://cwe.mitre.org/data/definitions/1021.html) | API8:2023 |
+| `proxy.headers.server_banner` | Server/X-Powered-By Banner Discloses Software or Version | [`server-banner-disclosure`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/server-banner-disclosure/) | 6.9 | [CWE-200](https://cwe.mitre.org/data/definitions/200.html) | API7:2023 |
+| `proxy.headers.cookie_flags` | Cookie Missing Secure, HttpOnly, or SameSite | [`cookie-missing-httponly`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/cookie-missing-httponly/) | 5.1 | [CWE-1004](https://cwe.mitre.org/data/definitions/1004.html) | API8:2023 |
+| `proxy.headers.cookie_flags` | Cookie Missing Secure, HttpOnly, or SameSite | [`cookie-missing-secure`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/cookie-missing-secure/) | 5.1 | [CWE-614](https://cwe.mitre.org/data/definitions/614.html) | API8:2023 |
+| `proxy.headers.cookie_flags` | Cookie Missing Secure, HttpOnly, or SameSite | [`cookie-weak-samesite`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/cookie-weak-samesite/) | 5.1 | [CWE-1275](https://cwe.mitre.org/data/definitions/1275.html) | API8:2023 |
+| `proxy.headers.cors` | CORS Misconfiguration | [`cors-misconfiguration`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/cors-misconfiguration/) | 7.1 | [CWE-942](https://cwe.mitre.org/data/definitions/942.html) | API8:2023 |
 
 ## `proxy.headers.csp`
 

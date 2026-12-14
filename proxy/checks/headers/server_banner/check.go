@@ -9,13 +9,14 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 )
 
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("server_banner", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("server_banner", checkYAML)
 
 // versionPattern matches a dotted version number, e.g. "1.18.0" in
 // "nginx/1.18.0" — its presence turns a mere software-name disclosure into

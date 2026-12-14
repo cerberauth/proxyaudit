@@ -11,12 +11,13 @@ These checks are [`cache-detective`](https://github.com/cerberauth/cache-detecti
   Results here are inherently probabilistic (per-request/per-instance variance in front of a real CDN) — treat a lack of findings as "nothing observed in this pass", not a definitive pass.
 </Aside>
 
-| Check ID | Title | CVSS 4.0 | CWE | OWASP |
-| --- | --- | --- | --- | --- |
-| `proxy.caching.authenticated_caching` | Authenticated Response Marked Cacheable | 8.8 | [CWE-524](https://cwe.mitre.org/data/definitions/524.html) | API1:2023 |
-| `proxy.caching.vary_consistency` | Undeclared Cache-Key Input | 6.9 | [CWE-444](https://cwe.mitre.org/data/definitions/444.html) | API8:2023 |
-| `proxy.caching.cache_poisoning` | Cache Poisoning via Unkeyed Header | 9.3 | [CWE-444](https://cwe.mitre.org/data/definitions/444.html) | API8:2023 |
-| `proxy.caching.cache_deception` | Web Cache Deception via Path Confusion | 8.7 | [CWE-524](https://cwe.mitre.org/data/definitions/524.html) | API1:2023 |
+| Check ID | Title | Finding | CVSS 4.0 | CWE | OWASP |
+| --- | --- | --- | --- | --- | --- |
+| `proxy.caching.authenticated_caching` | Authenticated Response Marked Cacheable | [`authenticated-response-cacheable`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/authenticated-response-cacheable/) | 8.8 | [CWE-524](https://cwe.mitre.org/data/definitions/524.html) | API1:2023 |
+| `proxy.caching.vary_consistency` | Cache Key & Vary Analysis | [`undeclared-cache-key-input`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-435-improper-interaction-between-entities/undeclared-cache-key-input/) | 6.9 | [CWE-444](https://cwe.mitre.org/data/definitions/444.html) | API8:2023 |
+| `proxy.caching.vary_consistency` | Cache Key & Vary Analysis | [`authenticated-response-served-to-unauthenticated-request`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/authenticated-response-served-to-unauthenticated-request/) | 0 (informational) | [CWE-524](https://cwe.mitre.org/data/definitions/524.html) |  |
+| `proxy.caching.cache_poisoning` | Cache Poisoning via Unkeyed Header | [`unkeyed-input-cache-poisoning`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-435-improper-interaction-between-entities/unkeyed-input-cache-poisoning/) | 9.3 | [CWE-444](https://cwe.mitre.org/data/definitions/444.html) | API8:2023 |
+| `proxy.caching.cache_deception` | Web Cache Deception via Path Confusion | [`web-cache-deception`](https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/web-cache-deception/) | 8.7 | [CWE-524](https://cwe.mitre.org/data/definitions/524.html) | API1:2023 |
 
 ## `proxy.caching.authenticated_caching`
 

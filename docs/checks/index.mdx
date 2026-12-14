@@ -5,7 +5,7 @@ description: Every check proxyaudit runs, grouped by category, with its CWE/OWAS
 
 import { Card, CardGrid, LinkCard } from '@/components/docs';
 
-`proxyaudit scan` runs every check below against the target in a single pass. Each check is non-destructive and read-only (a single or a few requests, no brute-forcing or state mutation), and reports zero or more findings with a stable ID, CVSS score, CWE, and OWASP API Security Top 10 mapping.
+`proxyaudit scan` runs every check below against the target in a single pass. Each check is non-destructive and read-only (a single or a few requests, no brute-forcing or state mutation), and reports zero or more findings, each with a stable ID, CVSS score, CWE, and OWASP API Security Top 10 mapping.
 
 <CardGrid>
   <LinkCard title="TLS / Transport" description="Protocol version, cipher strength, certificate, HTTPS redirect, HSTS." href="./tls/" />
@@ -24,7 +24,7 @@ import { Card, CardGrid, LinkCard } from '@/components/docs';
 
 ## Severity
 
-Severity is derived from each check's [CVSS 4.0](https://www.first.org/cvss/v4-0/) score. A check with `cvss_score: 0` (e.g. a missing `Referrer-Policy` header) is reported at informational severity — worth fixing, but not itself exploitable.
+Each check reports one or more findings, defined in `findings/` and documented on the CerberAuth vulnerability catalog. Severity is derived from the finding's [CVSS 4.0](https://www.first.org/cvss/v4-0/) score. A finding with `cvss_score: 0` (e.g. a missing `Referrer-Policy` header) is reported at informational severity — worth fixing, but not itself exploitable.
 
 ## `--aggressive`
 

@@ -1,0 +1,9 @@
+id: "cookie-weak-samesite"
+name: "Cookie Without a Restrictive SameSite"
+description: "A cookie is set without SameSite, or with SameSite=None, so browsers send it with cross-site requests and expose it to cross-site request forgery."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/cookie-weak-samesite/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 5.1
+cwe_id: "CWE-1275"
+owasp: "API8:2023"
+tags: ["cookies"]

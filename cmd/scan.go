@@ -35,8 +35,10 @@ var engineCounter = argvio.NewCounter("scan.engine", argvio.Dims("engine"))
 
 func NewScanCmd() *cobra.Command {
 	var (
-		aggressive bool
-		engineFlag string
+		aggressive   bool
+		shortCircuit string
+		budget       int
+		engineFlag   string
 	)
 
 	scanCmd := &cobra.Command{
@@ -84,7 +86,13 @@ Use only against systems you own or have explicit written permission to test.`,
 				return err
 			}
 
-			checks, defs := proxy.AllChecks()
+			switch harnessx.ShortCircuitMode(shortCircuit) {
+			case harnessx.ShortCircuitOff, harnessx.ShortCircuitShadow, harnessx.ShortCircuitOn:
+			default:
+				return fmt.Errorf("--short-circuit must be one of: off, shadow, on")
+			}
+
+			checks, _ := proxy.AllChecks()
 			var fetchErr error
 			recordFetchErr(checks, &fetchErr)
 
@@ -93,11 +101,11 @@ Use only against systems you own or have explicit written permission to test.`,
 				ToolVersion:     toolVersion,
 				Title:           "Reverse Proxy Security Scan",
 				Sinks:           sinks,
-				CheckDefs:       defs,
+				Checks:          checks,
 				ShowAllFindings: showAllFindings,
 			})
 
-			metricsReporter := scanmetrics.New(ctx, scanmetrics.Config{CheckDefs: defs})
+			metricsReporter := scanmetrics.New(ctx, scanmetrics.Config{Checks: checks})
 			hxEngine := harnessx.New(
 				harnessx.WithChecks(checks...),
 				harnessx.WithReporters(otelReporter, reportxReporter, metricsReporter),
@@ -109,7 +117,10 @@ Use only against systems you own or have explicit written permission to test.`,
 				Aggressive: aggressive,
 			})
 
-			summary, err := hxEngine.Run(ctx, scanTarget)
+			summary, err := hxEngine.Run(ctx, scanTarget,
+				harnessx.WithShortCircuit(harnessx.ShortCircuitMode(shortCircuit)),
+				harnessx.WithBudget(budget),
+			)
 			if err != nil {
 				return &RuntimeError{err: fmt.Errorf("scanning: %w", err)}
 			}
@@ -135,6 +146,8 @@ Use only against systems you own or have explicit written permission to test.`,
 	}
 
 	scanCmd.Flags().BoolVar(&aggressive, "aggressive", false, "Enable Agg-tier checks that plant content in a shared cache (cache poisoning, cache deception)")
+	scanCmd.Flags().StringVar(&shortCircuit, "short-circuit", string(harnessx.ShortCircuitOff), "Skip checks whose findings are already found: off, shadow (run everything and record what would be skipped) or on")
+	scanCmd.Flags().IntVar(&budget, "budget", 0, "Maximum number of requests the scan may send, cheapest and most useful checks first (0 = unlimited)")
 	scanCmd.Flags().StringVar(&engineFlag, "engine", "", "Hint the fronting proxy engine: nginx, traefik, envoy, caddy, or haproxy (optional, overrides auto-detection)")
 	cobrareportx.RegisterFormatFlags(scanCmd)
 	cobrareportx.RegisterTransportFlags(scanCmd)

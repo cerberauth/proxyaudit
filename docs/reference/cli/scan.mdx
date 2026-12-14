@@ -23,6 +23,8 @@ proxyaudit scan <url>
 | --- | --- |
 | `--aggressive` | Enable Agg-tier checks. No effect in v0.1 — no Agg-tier checks exist yet — but wired through so later milestones don't require a CLI change. |
 | `--engine string` | Hint the fronting proxy engine: `nginx`, `traefik`, `envoy`, `caddy`, or `haproxy`. Optional, overrides auto-detection. |
+| `--short-circuit string` | Skip checks whose findings are already found: `off` (default), `shadow` (run every check and record which would have been skipped) or `on`. Aggressive checks are always skipped when a non-aggressive check already found their findings. |
+| `--budget int` | Maximum number of requests the scan may send, checks finding the most per request first. `0` (default) means unlimited. |
 | `--format string` | Terminal display format (default `terminal`). |
 | `--no-color` | Disable ANSI colors in terminal output. |
 | `--output string` | File path to additionally write the report to. |
