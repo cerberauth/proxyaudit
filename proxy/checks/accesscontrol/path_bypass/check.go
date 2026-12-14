@@ -15,6 +15,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -22,7 +23,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("path_bypass", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("path_bypass", checkYAML)
 
 // candidatePaths are common protected-path conventions that are plausibly
 // gated by a prefix match on the raw request path.

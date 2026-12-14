@@ -1,0 +1,9 @@
+id: "header-template-injection"
+name: "Request Header Rendered as a Server-Side Template"
+description: "The proxy renders a template engine over a reflected request header and evaluates attacker-supplied expressions."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-74-injection/header-template-injection/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 9.3
+cwe_id: "CWE-1336"
+owasp: "API8:2023"
+tags: ["injection"]

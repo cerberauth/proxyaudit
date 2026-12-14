@@ -10,6 +10,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -17,7 +18,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("directory_listing", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("directory_listing", checkYAML)
 
 func looksLikeListing(status int, _ http.Header, body []byte) bool {
 	if status != http.StatusOK {

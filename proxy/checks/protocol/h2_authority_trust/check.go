@@ -22,6 +22,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/checks/protocol/h2probe"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
@@ -30,7 +31,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("h2_authority_trust", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("h2_authority_trust", checkYAML)
 
 // spoofedAuthority is a distinctive, non-routable hostname whose later
 // reflection is attributable to the :authority we sent.
