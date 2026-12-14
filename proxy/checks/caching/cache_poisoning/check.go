@@ -5,10 +5,10 @@ package cachepoisoning
 import (
 	_ "embed"
 
-	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 )
 
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("cache_poisoning", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("cache_poisoning", checkYAML)

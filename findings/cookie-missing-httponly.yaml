@@ -1,0 +1,9 @@
+id: "cookie-missing-httponly"
+name: "Cookie Without HttpOnly"
+description: "A cookie is set without the HttpOnly attribute, so scripts running in the page, including injected ones, can read it."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/cookie-missing-httponly/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 5.1
+cwe_id: "CWE-1004"
+owasp: "API8:2023"
+tags: ["cookies"]

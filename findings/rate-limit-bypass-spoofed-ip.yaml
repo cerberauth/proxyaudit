@@ -1,0 +1,9 @@
+id: "rate-limit-bypass-spoofed-ip"
+name: "Rate Limit Bypassed via Spoofed Client-IP Header"
+description: "A rate limit keyed on a client-supplied IP header can be reset by rotating a spoofed address."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-400-uncontrolled-resource-consumption/rate-limit-bypass-spoofed-ip/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+cvss_score: 8.7
+cwe_id: "CWE-770"
+owasp: "API4:2023"
+tags: ["rate-limiting", "access-control"]

@@ -13,6 +13,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -20,7 +21,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("acl_bypass", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("acl_bypass", checkYAML)
 
 // candidatePaths are common internal/admin path conventions that are
 // plausibly gated on the caller's IP address.

@@ -16,6 +16,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -23,7 +24,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("nginx_alias_traversal", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("nginx_alias_traversal", checkYAML)
 
 // candidatePrefixes are common alias-style location prefixes plausibly
 // backed by an nginx `alias` directive.

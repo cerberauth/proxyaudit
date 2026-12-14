@@ -25,6 +25,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -32,7 +33,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("header_ssti", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("header_ssti", checkYAML)
 
 // product is the evaluated result shared by every payload (7919 * 8039).
 // It is distinctive enough that its presence in a response that a clean

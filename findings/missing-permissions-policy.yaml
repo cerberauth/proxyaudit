@@ -1,0 +1,9 @@
+id: "missing-permissions-policy"
+name: "Permissions-Policy Header Missing"
+description: "The response does not set a Permissions-Policy header restricting powerful browser features."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/missing-permissions-policy/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 0.0
+cwe_id: "CWE-1021"
+owasp: "API8:2023"
+tags: ["security-headers"]

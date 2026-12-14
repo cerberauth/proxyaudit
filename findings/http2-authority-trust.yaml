@@ -1,0 +1,9 @@
+id: "http2-authority-trust"
+name: "HTTP/2 :authority Pseudo-Header Trusted"
+description: "The proxy trusts a client-supplied HTTP/2 :authority pseudo-header without validating it against its virtual hosts."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-435-improper-interaction-between-entities/http2-authority-trust/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-444"
+owasp: "API8:2023"
+tags: ["http2", "header-trust"]

@@ -13,6 +13,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -20,7 +21,12 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("cipher_strength", checkYAML)
+const (
+	findingWeakCipher     harnessx.FindingID = "tls-weak-cipher"
+	findingForwardSecrecy harnessx.FindingID = "tls-forward-secrecy-missing"
+)
+
+var Def = findings.Catalog.MustParseCheckDefYAML("cipher_strength", checkYAML)
 
 const (
 	CodeNoForwardSecrecy = "cipher.no_forward_secrecy"
@@ -69,6 +75,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		name := tls.CipherSuiteName(info.ConnState.CipherSuite)
 		if !hasForwardSecrecy(name, info.ConnState.Version) {
 			observations = append(observations, harnessx.Observation{
+				FindingID:   findingForwardSecrecy,
 				Title:       "Negotiated cipher suite lacks forward secrecy",
 				Description: "The default TLS handshake negotiated a cipher suite that does not provide forward secrecy, so a compromised private key could decrypt captured past traffic.",
 				Evidence:    "negotiated cipher suite: " + name,
@@ -88,6 +95,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			continue
 		}
 		observations = append(observations, harnessx.Observation{
+			FindingID:   findingWeakCipher,
 			Title:       "Weak cipher suite accepted: " + family.name,
 			Description: "The target completed a TLS handshake using a " + family.name + " cipher suite, which does not protect the confidentiality of the traffic.",
 			Evidence:    "negotiated cipher suite: " + suiteName(hello.CipherSuite),
@@ -99,6 +107,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		state, err := probebase.DialTLS(ctx, host, sctx, tls.VersionTLS10, tls.VersionTLS12, weak...)
 		if err == nil && state != nil {
 			observations = append(observations, harnessx.Observation{
+				FindingID:   findingWeakCipher,
 				Title:       "Weak cipher suite accepted",
 				Description: "The target completed a TLS handshake using a cipher suite Go marks as insecure (CBC mode with SHA-256).",
 				Evidence:    "negotiated cipher suite: " + tls.CipherSuiteName(state.CipherSuite),
@@ -110,6 +119,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	if hello, err := probeLegacyHello(ctx, host, probebase.VersionTLS12, probebase.DHESuites); err == nil && probebase.IsDHESuite(hello.CipherSuite) && hello.DHPrimeBits > 0 && hello.DHPrimeBits < MinDHPrimeBits {
 		bits := strconv.Itoa(hello.DHPrimeBits)
 		observations = append(observations, harnessx.Observation{
+			FindingID:   findingForwardSecrecy,
 			Title:       "Weak Diffie-Hellman group accepted",
 			Description: "The target negotiated a DHE cipher suite with a Diffie-Hellman group below 2048 bits, which can be broken by a well-resourced attacker (Logjam).",
 			Evidence:    "DH prime: " + bits + " bits, cipher suite: " + suiteName(hello.CipherSuite),
