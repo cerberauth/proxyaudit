@@ -106,10 +106,7 @@ Use only against systems you own or have explicit written permission to test.`,
 			})
 
 			metricsReporter := scanmetrics.New(ctx, scanmetrics.Config{Checks: checks})
-			hxEngine := harnessx.New(
-				harnessx.WithChecks(checks...),
-				harnessx.WithReporters(otelReporter, reportxReporter, metricsReporter),
-			)
+			hxEngine := newEngine(checks, harnessx.WithReporters(otelReporter, reportxReporter, metricsReporter))
 			engineCounter.Add(ctx, 1, string(engine))
 
 			scanTarget := scanctx.NewTarget(target, &scanctx.ScanContext{

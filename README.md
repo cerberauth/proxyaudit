@@ -88,6 +88,20 @@ shared cache to confirm cache poisoning/deception, and are skipped unless
 `--aggressive` is set. Use only against systems you own or have explicit
 written permission to test.
 
+### Offline catalog
+
+Browse the checks `scan` runs and the findings they report (severity, CVSS 4.0
+vector, CWE, CAPEC, OWASP, implications, dependencies) without network access.
+On a terminal it opens an interactive browser (`tab` switches tabs, `/`
+filters, `1`-`9` follow links, `b` goes back).
+
+```sh
+proxyaudit catalog
+proxyaudit catalog findings --tag tls
+proxyaudit catalog checks --min-cvss 7 --json
+proxyaudit catalog show missing-hsts
+```
+
 ## Checks (v0.1)
 
 See the [checks reference](https://www.cerberauth.com/docs/proxyaudit/checks/)
