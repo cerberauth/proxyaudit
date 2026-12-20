@@ -1,0 +1,9 @@
+id: "host-header-injection"
+name: "Host Header Value Trusted"
+description: "The application builds absolute URLs straight from the inbound Host header."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-345-insufficient-verification-of-data-authenticity/host-header-injection/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-350"
+owasp: "API8:2023"
+tags: ["header-trust", "injection"]

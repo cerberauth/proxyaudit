@@ -1,0 +1,9 @@
+id: "forwarded-header-inconsistency"
+name: "Forwarded Header Inconsistent With Legacy Headers"
+description: "The RFC 7239 Forwarded header and the legacy X-Forwarded-For header are handled differently by the proxy chain."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-345-insufficient-verification-of-data-authenticity/forwarded-header-inconsistency/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-348"
+owasp: "API8:2023"
+tags: ["header-trust"]

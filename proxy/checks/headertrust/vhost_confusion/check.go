@@ -13,6 +13,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -20,7 +21,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("vhost_confusion", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("vhost_confusion", checkYAML)
 
 // candidateHosts are hostname conventions an internal/admin virtual host
 // is plausibly registered under on a proxy or origin that routes on the

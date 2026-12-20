@@ -1,0 +1,9 @@
+id: "virtual-host-confusion"
+name: "Virtual-Host Confusion via Crafted Host Header"
+description: "A client-supplied Host header routes the request to a different, potentially internal, virtual host or backend."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-435-improper-interaction-between-entities/virtual-host-confusion/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-441"
+owasp: "API8:2023"
+tags: ["header-trust"]

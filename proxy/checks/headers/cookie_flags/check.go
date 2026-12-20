@@ -9,13 +9,14 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 )
 
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("cookie_flags", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("cookie_flags", checkYAML)
 
 var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, store harnessx.ResultStore) (harnessx.Result, error) {
 	fetched, ok := probebase.Fetch(store)
@@ -27,37 +28,36 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, st
 
 	var observations []harnessx.Observation
 	for _, c := range cookies {
-		var missing []string
-		if !c.Secure {
-			missing = append(missing, "Secure")
+		for _, attr := range missingAttributes(c) {
+			observations = append(observations, harnessx.Observation{
+				FindingID:   attr.finding,
+				Title:       "Cookie missing " + attr.name + ": " + c.Name,
+				Description: attr.description,
+				Evidence:    "Set-Cookie: " + c.Name + " (missing: " + attr.name + ")",
+				Metadata:    map[string]string{"cookie_name": c.Name},
+			})
 		}
-		if !c.HttpOnly {
-			missing = append(missing, "HttpOnly")
-		}
-		if c.SameSite == http.SameSiteDefaultMode {
-			missing = append(missing, "SameSite")
-		}
-		if len(missing) == 0 {
-			continue
-		}
-		observations = append(observations, harnessx.Observation{
-			Title:       "Cookie missing security attributes: " + c.Name,
-			Description: "The response sets a cookie without one or more of the Secure, HttpOnly, and SameSite attributes, increasing its exposure to interception, script access, or cross-site request forgery.",
-			Evidence:    "Set-Cookie: " + c.Name + " (missing: " + joinComma(missing) + ")",
-			Metadata:    map[string]string{"cookie_name": c.Name},
-		})
 	}
 
 	return harnessx.Result{Observations: observations}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))
 
-func joinComma(items []string) string {
-	out := ""
-	for i, s := range items {
-		if i > 0 {
-			out += ", "
-		}
-		out += s
+type missingAttribute struct {
+	name        string
+	finding     harnessx.FindingID
+	description string
+}
+
+func missingAttributes(c *http.Cookie) []missingAttribute {
+	var out []missingAttribute
+	if !c.Secure {
+		out = append(out, missingAttribute{"Secure", "cookie-missing-secure", "The response sets a cookie without the Secure attribute, so browsers also send it over plain HTTP where it can be intercepted."})
+	}
+	if !c.HttpOnly {
+		out = append(out, missingAttribute{"HttpOnly", "cookie-missing-httponly", "The response sets a cookie without the HttpOnly attribute, so scripts running in the page, including injected ones, can read it."})
+	}
+	if c.SameSite == http.SameSiteDefaultMode {
+		out = append(out, missingAttribute{"SameSite", "cookie-weak-samesite", "The response sets a cookie without the SameSite attribute, so browsers may send it with cross-site requests and expose it to cross-site request forgery."})
 	}
 	return out
 }

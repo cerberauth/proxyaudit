@@ -11,6 +11,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -18,7 +19,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("https_redirect", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("https_redirect", checkYAML)
 
 const (
 	CodeNotRedirected = "https_redirect.not_redirected"

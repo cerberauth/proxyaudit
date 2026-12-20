@@ -1,0 +1,9 @@
+id: "missing-x-content-type-options"
+name: "X-Content-Type-Options Header Missing"
+description: "The response does not set X-Content-Type-Options: nosniff, so browsers may guess a content type different from the declared one."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/missing-x-content-type-options/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 5.1
+cwe_id: "CWE-16"
+owasp: "API8:2023"
+tags: ["security-headers", "input-validation"]

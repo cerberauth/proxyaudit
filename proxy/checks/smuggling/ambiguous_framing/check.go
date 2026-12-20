@@ -27,6 +27,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/checks/smuggling/smugprobe"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
@@ -35,7 +36,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("ambiguous_framing", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("ambiguous_framing", checkYAML)
 
 const crlf = "\r\n"
 
