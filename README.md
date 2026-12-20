@@ -23,6 +23,8 @@ orchestration library used by [VulnAPI](https://github.com/cerberauth/vulnapi)
 and [jwtop](https://github.com/cerberauth/jwtop) — part of the
 [CerberAuth](https://cerberauth.com) DAST portfolio.
 
+📖 Documentation: [www.cerberauth.com/docs/security-testing/proxyaudit/](https://www.cerberauth.com/docs/security-testing/proxyaudit/)
+
 ## Install
 
 <table>
