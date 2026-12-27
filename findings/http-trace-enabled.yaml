@@ -1,0 +1,9 @@
+id: "http-trace-enabled"
+name: "HTTP TRACE or TRACK Method Enabled"
+description: "The server echoes TRACE or TRACK requests back, including headers such as Cookie and Authorization, which a cross-site scripting flaw can use to read credentials hidden from scripts."
+link: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/TRACE"
+cvss_vector: "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 2.3
+cwe_id: "CWE-489"
+owasp: "API8:2023"
+tags: ["http-methods"]

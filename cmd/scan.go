@@ -143,7 +143,7 @@ Use only against systems you own or have explicit written permission to test.`,
 		},
 	}
 
-	scanCmd.Flags().BoolVar(&aggressive, "aggressive", false, "Enable Agg-tier checks that plant content in a shared cache (cache poisoning, cache deception)")
+	scanCmd.Flags().BoolVar(&aggressive, "aggressive", false, "Enable Agg-tier checks that plant content in a shared cache (cache poisoning, cache deception) or change state")
 	scanCmd.Flags().StringVar(&shortCircuit, "short-circuit", string(harnessx.ShortCircuitOff), "Skip checks whose findings are already found: off, shadow (run everything and record what would be skipped) or on")
 	scanCmd.Flags().IntVar(&budget, "budget", 0, "Maximum number of requests the scan may send, cheapest and most useful checks first (0 = unlimited)")
 	scanCmd.Flags().StringVar(&engineFlag, "engine", "", "Hint the fronting proxy engine: nginx, traefik, envoy, caddy, or haproxy (optional, overrides auto-detection)")

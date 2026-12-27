@@ -224,6 +224,26 @@ jobs:
             vulnerable: false
             scheme: "http"
             relevant_pattern: "Access control bypassed via path normalization|Access control bypassed via HTTP method"
+          - challenge: "http-trace-track-enabled"
+            vulnerable: true
+            scheme: "http"
+            path: "/"
+            relevant_pattern: "TRACE method enabled|TRACK method enabled"
+          - challenge: "http-trace-track-enabled"
+            vulnerable: false
+            scheme: "http"
+            path: "/"
+            relevant_pattern: "TRACE method enabled|TRACK method enabled"
+          - challenge: "http-trace-track-enabled"
+            vulnerable: true
+            scheme: "http"
+            path: "/resource"
+            relevant_pattern: "HTTP method override accepted"
+          - challenge: "http-trace-track-enabled"
+            vulnerable: false
+            scheme: "http"
+            path: "/resource"
+            relevant_pattern: "HTTP method override accepted"
           - challenge: "proxy-waf-bypass"
             vulnerable: true
             scheme: "http"

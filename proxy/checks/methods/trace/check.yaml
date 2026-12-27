@@ -1,0 +1,10 @@
+id: "proxy.methods.trace"
+name: "HTTP TRACE or TRACK Enabled"
+description: "Sends a TRACE and a TRACK request carrying a marker header and checks whether the response echoes the request."
+tags:
+  - methods
+  - scope:resource
+findings: ["http-trace-enabled"]
+cost:
+  requests: 2
+  weight: light
