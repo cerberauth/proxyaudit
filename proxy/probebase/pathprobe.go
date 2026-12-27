@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"strings"
 
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -57,15 +58,15 @@ func ProbePathWithHeaders(ctx context.Context, sctx *scanctx.ScanContext, baseUR
 	}, nil
 }
 
-// ResolvePath replaces baseURL's path with path, stripping any query and
-// fragment, and returns the resulting URL as a string.
+// ResolvePath replaces baseURL's path and query with those of path, strips
+// the fragment, and returns the resulting URL as a string.
 func ResolvePath(baseURL, path string) (string, error) {
 	u, err := url.Parse(baseURL)
 	if err != nil {
 		return "", err
 	}
-	u.Path = path
-	u.RawQuery = ""
+	u.Path, u.RawQuery, _ = strings.Cut(path, "?")
+	u.RawPath = ""
 	u.Fragment = ""
 	return u.String(), nil
 }

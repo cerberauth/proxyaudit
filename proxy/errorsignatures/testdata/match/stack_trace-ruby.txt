@@ -1,0 +1,2 @@
+NoMethodError (undefined method `name' for nil:NilClass):
+app/controllers/users_controller.rb:12:in `show'

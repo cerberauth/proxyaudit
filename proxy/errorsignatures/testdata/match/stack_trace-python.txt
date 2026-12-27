@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/srv/app/views.py", line 41, in get_user
+    user = users[int(user_id)]
+ValueError: invalid literal for int() with base 10: 'abc'

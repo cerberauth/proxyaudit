@@ -142,9 +142,18 @@ for the full list with CWE/OWASP mapping and remediation.
   virtual-host confusion via a crafted Host header, RFC 7239 `Forwarded` vs.
   legacy header consistency, and IP-based access control bypass via a
   spoofed client-IP header.
-- **Information Disclosure & Exposed Management Interfaces**: verbose error
-  pages, exposed proxy admin/status interfaces (Traefik, HAProxy, Envoy,
-  nginx, Apache), directory listing, config/secrets file exposure.
+- **Information Disclosure & Exposed Management Interfaces**: stack traces,
+  framework error pages and backend paths in error responses, exposed proxy
+  admin/status interfaces (Traefik, HAProxy, Envoy, nginx, Apache), Spring
+  Boot actuator endpoints, directory listing, config, backup and temporary file
+  exposure. Paths are probed under the host root and the target's base path
+  (`proxyaudit scan https://example.com/api/v1`). A hit must match a content
+  signature that a random path next to it doesn't, so catch-all routes and
+  single-page apps report nothing. Embedders can probe their own path lists
+  with `probebase.ProbePaths`, match their own error responses with
+  `verboseerrors.Inspect` or `proxy/errorsignatures`, and have the probes run
+  concurrently by giving the client a transport with a `RateLimit() int`
+  method.
 - **Path & Access Control Bypass**: access control bypassed via path
   normalization (case variation, duplicate/trailing slash, encoded
   traversal, double-encoding, null byte, matrix parameter) or via an
