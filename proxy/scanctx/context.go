@@ -125,7 +125,10 @@ func TargetContext(target harnessx.Target) *ScanContext {
 		sctx = &ScanContext{}
 	}
 	if sctx.HTTPClient == nil {
-		sctx.HTTPClient = http.DefaultClient
+		// Checks run concurrently on the same context: default a copy.
+		defaulted := *sctx
+		defaulted.HTTPClient = http.DefaultClient
+		return &defaulted
 	}
 	return sctx
 }
