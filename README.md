@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://www.cerberauth.com/logos/proxyaudit.png" height="150" alt="proxyaudit logo">
+
 # proxyaudit
 
 **A reverse proxy / API gateway security scanner — TLS, HTTP security headers, header trust boundaries, and exposed management interfaces.**
