@@ -3,6 +3,7 @@ module github.com/cerberauth/proxyaudit
 go 1.27.0
 
 require (
+	github.com/BurntSushi/toml v1.6.0
 	github.com/cerberauth/cache-detective v0.3.1
 	github.com/cerberauth/harnessx v0.7.1
 	github.com/cerberauth/x v0.0.0-20261219231924-a188a8b0cb32
@@ -10,13 +11,13 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel v1.48.0
+	gopkg.in/yaml.v3 v3.0.1
 )
 
 require (
 	charm.land/bubbles/v2 v2.2.2 // indirect
 	charm.land/bubbletea/v2 v2.4.1 // indirect
 	charm.land/lipgloss/v2 v2.1.1 // indirect
-	github.com/BurntSushi/toml v1.6.0 // indirect
 	github.com/atotto/clipboard v0.1.4 // indirect
 	github.com/bits-and-blooms/bitset v1.30.1 // indirect
 	github.com/cenkalti/backoff/v7 v7.0.3 // indirect
@@ -69,5 +70,4 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006 // indirect
 	google.golang.org/grpc v1.86.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
-	gopkg.in/yaml.v3 v3.0.1 // indirect
 )

@@ -1,0 +1,9 @@
+id: "nginx-configuration-weakness"
+name: "nginx Configuration Weakness"
+description: "A weakness of medium or high severity reported by the Gixy nginx configuration analyzer."
+link: "https://gixy.io/"
+cvss_vector: "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.3
+cwe_id: "CWE-16"
+owasp: "API8:2023"
+tags: ["configuration"]

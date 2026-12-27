@@ -1,0 +1,12 @@
+id: "proxy.lint.gixy"
+name: "Gixy Nginx Configuration Analysis"
+description: "Runs the Gixy (or Gixy-Next) analyzer, when installed, on an nginx configuration and reports its rule set's issues."
+tags:
+  - lint
+  - configuration
+depends_on:
+  - "proxy.lint.nginx"
+findings: ["nginx-configuration-weakness", "nginx-alias-traversal", "filesystem-root-exposure", "untrusted-dns-resolver", "host-header-injection", "exposed-management-interface"]
+cost:
+  requests: 0
+  weight: light

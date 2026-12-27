@@ -1,0 +1,9 @@
+id: "upstream-certificate-not-verified"
+name: "Upstream TLS Certificate Not Verified"
+description: "The proxy does not verify the certificate of its TLS upstreams, so anyone on the path to them can impersonate a backend."
+link: "https://cwe.mitre.org/data/definitions/295.html"
+cvss_vector: "CVSS:4.0/AV:A/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 7.6
+cwe_id: "CWE-295"
+owasp: "API8:2023"
+tags: ["tls", "configuration"]

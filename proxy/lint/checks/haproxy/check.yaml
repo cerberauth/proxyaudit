@@ -1,0 +1,10 @@
+id: "proxy.lint.haproxy"
+name: "HAProxy Configuration Review"
+description: "Reviews an HAProxy configuration against a security baseline: statistics and runtime interfaces without authentication, client-supplied X-Forwarded-For kept, unverified upstream certificates and deprecated TLS versions."
+tags:
+  - lint
+  - configuration
+findings: ["exposed-management-interface", "client-ip-header-spoofing", "upstream-certificate-not-verified", "tls-deprecated-protocol"]
+cost:
+  requests: 0
+  weight: light

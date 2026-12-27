@@ -1,0 +1,10 @@
+id: "proxy.lint.caddy"
+name: "Caddy Configuration Review"
+description: "Reviews a Caddyfile against a security baseline: templates, client-controlled headers forwarded upstream, directory browsing, admin API off loopback, proxies trusted from anywhere, unverified upstream certificates and deprecated TLS versions."
+tags:
+  - lint
+  - configuration
+findings: ["header-template-injection", "x-forwarded-host-trust", "host-header-injection", "directory-listing", "exposed-management-interface", "client-ip-header-spoofing", "upstream-certificate-not-verified", "tls-deprecated-protocol"]
+cost:
+  requests: 0
+  weight: light

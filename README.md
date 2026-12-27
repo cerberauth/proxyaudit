@@ -198,6 +198,41 @@ can run proxyaudit's checks in its own engine with `harnessx/embed`. See
 - Every observation carries a stable code in `Metadata["code"]`. Titles may
   change, codes do not.
 
+## Configuration lint
+
+`lint` reads a proxy configuration file and reports misconfigurations without
+running or contacting the proxy. It is kept out of `scan`.
+
+```sh
+proxyaudit lint /etc/nginx/nginx.conf
+proxyaudit lint traefik.yml --format json
+proxyaudit lint site.conf --type nginx
+```
+
+The type is detected from the file, or set with `--type nginx|traefik|envoy|caddy|haproxy`.
+Exit codes are those of `scan`.
+
+- **nginx**: alias traversal (a `location` without a trailing slash whose
+  `alias` has one), a `root` serving a system directory, public DNS resolvers,
+  `$http_host` sent upstream and open `stub_status` pages. `include` directives
+  are followed. When [Gixy-Next](https://github.com/MegaManSec/Gixy-Next) or
+  Gixy is installed, its rule set runs too (`--gixy <path>` to choose the
+  executable, `--gixy off` to skip it); its low severity advice is informational.
+- **Traefik** (YAML or TOML): unauthenticated API, forwarded headers or PROXY
+  protocol trusted from any client, credentialed CORS open to any origin,
+  unverified upstream certificates, TLS 1.0/1.1.
+- **Envoy**: `use_remote_address` disabled, admin interface off loopback,
+  TLS 1.0/1.1.
+- **Caddy**: `templates`, client headers forwarded as `Host` or
+  `X-Forwarded-Host`, `file_server browse`, admin API off loopback, proxies
+  trusted from anywhere, unverified upstream certificates, TLS 1.0/1.1.
+- **HAProxy**: statistics page or runtime API without protection,
+  `option forwardfor if-none`, unverified upstream certificates, deprecated
+  TLS versions.
+
+The Traefik, Envoy, Caddy and HAProxy rules are a security baseline in the
+spirit of the CIS benchmarks, not a complete one.
+
 ## Documentation
 
 Full documentation, including installation options, the CLI reference, the

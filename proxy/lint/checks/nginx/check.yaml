@@ -1,0 +1,10 @@
+id: "proxy.lint.nginx"
+name: "Nginx Configuration Review"
+description: "Reads an nginx configuration for alias traversal (a location without a trailing slash whose alias has one), a root serving a system directory, public DNS resolvers, client-controlled Host headers sent upstream and unprotected status pages."
+tags:
+  - lint
+  - configuration
+findings: ["nginx-alias-traversal", "filesystem-root-exposure", "untrusted-dns-resolver", "host-header-injection", "exposed-management-interface"]
+cost:
+  requests: 0
+  weight: light
