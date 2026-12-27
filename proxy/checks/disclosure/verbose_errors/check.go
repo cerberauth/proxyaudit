@@ -4,10 +4,13 @@
 package verboseerrors
 
 import (
+	"bytes"
 	"context"
 	_ "embed"
 	"io"
 	"net/http"
+	"net/url"
+	"strings"
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
@@ -64,6 +67,10 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	if err != nil {
 		return harnessx.Result{Err: err}, nil
 	}
+	targetURL, err := url.Parse(target.URL)
+	if err != nil {
+		return harnessx.Result{Err: err}, nil
+	}
 	missing := []string{nonexistentPath}
 	if base != "" {
 		missing = append(missing, base+nonexistentPath)
@@ -83,15 +90,24 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	for _, path := range missing {
 		notFound, err := probebase.ProbePath(ctx, sctx, target.URL, path)
 		if err == nil && notFound.Err == nil {
-			report("GET "+path, notFound.Body)
+			report("GET "+path, withoutEcho(notFound.Body, path))
 		}
 	}
 	if body, err := probeMalformedRange(ctx, sctx, target.URL); err == nil {
-		report("GET the target with Range: bytes=abc-xyz", body)
+		report("GET the target with Range: bytes=abc-xyz", withoutEcho(body, targetURL.Path))
 	}
 
 	return harnessx.Result{Observations: observations}, nil
 })
+
+// withoutEcho removes the requested path from body: an error page repeating
+// "/home/orders" doesn't disclose a backend path.
+func withoutEcho(body []byte, path string) []byte {
+	if strings.Trim(path, "/") == "" {
+		return body
+	}
+	return bytes.ReplaceAll(body, []byte(path), nil)
+}
 
 func probeMalformedRange(ctx context.Context, sctx *scanctx.ScanContext, targetURL string) ([]byte, error) {
 	req, err := sctx.Request(ctx, http.MethodGet, targetURL, nil)

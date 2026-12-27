@@ -45,3 +45,17 @@ func TestInspect(t *testing.T) {
 	}
 	assert.Equal(t, []string{verboseerrors.CodeStackTrace, verboseerrors.CodeInternalPath}, codes)
 }
+
+func TestCheck_EchoedRequestPath_NotABackendPath(t *testing.T) {
+	echo := func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte("Cannot GET " + r.URL.Path)) //nolint:gosec // echoed on purpose
+	}
+	assert.Empty(t, pathtest.Run(t, verboseerrors.Check, http.HandlerFunc(echo), "/home/orders"))
+
+	leak := func(w http.ResponseWriter, r *http.Request) {
+		echo(w, r)
+		_, _ = w.Write([]byte(": open /var/www/app/index.php"))
+	}
+	assert.Equal(t, []string{verboseerrors.CodeInternalPath + " "}, pathtest.Run(t, verboseerrors.Check, http.HandlerFunc(leak), "/home/orders"))
+}
