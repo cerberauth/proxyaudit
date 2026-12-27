@@ -4,6 +4,7 @@ description: "Inspects the negotiated cipher suite for forward secrecy and probe
 tags:
   - tls
   - transport
+  - scope:host
 depends_on:
   - "proxy.probe.tls_info"
 findings: ["tls-weak-cipher", "tls-forward-secrecy-missing"]

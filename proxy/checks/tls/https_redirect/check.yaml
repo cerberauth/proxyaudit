@@ -4,6 +4,7 @@ description: "Tests whether a plain-HTTP request to the target is redirected to 
 tags:
   - tls
   - transport
+  - scope:host
 findings: ["tls-cleartext-http"]
 cost:
   requests: 1

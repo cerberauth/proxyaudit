@@ -2,7 +2,6 @@ package probebase
 
 import (
 	"context"
-	"net/http"
 	"net/url"
 	"strings"
 
@@ -34,12 +33,11 @@ func ProbeRawPath(ctx context.Context, sctx *scanctx.ScanContext, baseURL, metho
 		reqURL.Path = rawPath
 	}
 
-	req := (&http.Request{
-		Method: method,
-		URL:    reqURL,
-		Host:   base.Host,
-		Header: make(http.Header),
-	}).WithContext(ctx)
+	req, err := sctx.Request(ctx, method, base.Scheme+"://"+base.Host+"/", nil)
+	if err != nil {
+		return nil, err
+	}
+	req.URL = reqURL
 
 	fetched, err := do(sctx.HTTPClient, req)
 	if err != nil {

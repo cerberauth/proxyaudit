@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/reporters"
@@ -135,7 +136,7 @@ Use only against systems you own or have explicit written permission to test.`,
 				return &RuntimeError{err: fmt.Errorf("connecting to target: %w", fetchErr)}
 			}
 
-			if len(summary.Observations) > 0 {
+			if hasFindings(summary.Observations) {
 				return errFindingsPresent
 			}
 			return nil
@@ -150,6 +151,11 @@ Use only against systems you own or have explicit written permission to test.`,
 	cobrareportx.RegisterTransportFlags(scanCmd)
 
 	return scanCmd
+}
+
+// hasFindings reports whether any observation is more than informational.
+func hasFindings(observations []harnessx.Observation) bool {
+	return slices.ContainsFunc(observations, func(o harnessx.Observation) bool { return !o.Informational })
 }
 
 // recordFetchErr makes the internal shared fetch report its underlying error

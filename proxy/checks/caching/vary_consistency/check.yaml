@@ -4,6 +4,7 @@ description: "Probes whether Accept-Encoding, Accept-Language, User-Agent, Cooki
 tags:
   - caching
   - vary
+  - scope:resource
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["undeclared-cache-key-input", "authenticated-response-served-to-unauthenticated-request"]

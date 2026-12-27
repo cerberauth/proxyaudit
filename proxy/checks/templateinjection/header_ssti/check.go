@@ -64,6 +64,9 @@ var payloads = []payload{
 // directive would evaluate them.
 var reflectiveHeaders = []string{"Referer", "User-Agent", "X-Forwarded-Host"}
 
+// Code carried in the Metadata of this check's observations.
+const CodeHeaderEvaluated = "template_injection.header_evaluated"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	if !sctx.Aggressive {
@@ -104,7 +107,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 				Title:       "Request header " + hdr + " evaluated as a server-side template",
 				Description: "The proxy rendered a " + p.engine + " expression supplied in the " + hdr + " request header: the benign expression " + p.expr + " came back evaluated to " + product + ", while a clean control request did not contain that value. A reflected request header is being passed through a template engine (e.g. Caddy's `templates` directive), so an attacker can substitute file-read or environment-disclosure expressions for this arithmetic one.",
 				Evidence:    hdr + ": " + p.expr + " -> response contains " + product,
-				Metadata:    map[string]string{"header": hdr, "engine": p.engine, "expression": p.expr},
+				Metadata:    map[string]string{probebase.MetadataCode: CodeHeaderEvaluated, "header": hdr, "engine": p.engine, "expression": p.expr},
 			})
 			break
 		}

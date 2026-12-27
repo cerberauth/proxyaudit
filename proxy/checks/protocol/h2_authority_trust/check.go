@@ -37,6 +37,9 @@ var Def = findings.Catalog.MustParseCheckDefYAML("h2_authority_trust", checkYAML
 // reflection is attributable to the :authority we sent.
 const spoofedAuthority = probebase.SpoofedHostMarker
 
+// Code carried in the Metadata of this check's observations.
+const CodeAuthorityTrusted = "http2.authority_trusted"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	if !sctx.Aggressive {
@@ -67,6 +70,6 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		Title:       "Proxy trusts the client-supplied HTTP/2 :authority pseudo-header",
 		Description: "Over HTTP/2, a request carrying :authority = " + spoofedAuthority + " (a host the client has no claim to) was reflected back in " + where + ", while a clean control request was not. The proxy converts/trusts the client-supplied :authority without validating it against its own configuration — the HTTP/2 analogue of Host-header injection, letting an attacker influence routing, cache keys, or absolute-URL generation via the h2 control plane.",
 		Evidence:    ":authority: " + spoofedAuthority + " -> reflected in " + where,
-		Metadata:    map[string]string{"authority": spoofedAuthority, "reflected_header": probe.ReflectedHeader},
+		Metadata:    map[string]string{probebase.MetadataCode: CodeAuthorityTrusted, "authority": spoofedAuthority, "reflected_header": probe.ReflectedHeader},
 	}}}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))

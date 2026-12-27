@@ -4,6 +4,7 @@ description: "Injects a marker via a header commonly left out of the cache key (
 tags:
   - caching
   - cache-poisoning
+  - scope:resource
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["unkeyed-input-cache-poisoning"]

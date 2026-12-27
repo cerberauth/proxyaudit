@@ -4,6 +4,7 @@ description: "For nginx-fingerprinted targets, probes common alias-style locatio
 tags:
   - accesscontrol
   - disclosure
+  - scope:host
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["nginx-alias-traversal"]

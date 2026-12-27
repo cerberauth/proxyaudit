@@ -57,6 +57,9 @@ var internalTargets = []internalTarget{
 	{"192.168.0.1", "private RFC 1918 range (192.168.0.0/16)"},
 }
 
+// Code carried in the Metadata of this check's observations.
+const CodeInternalTarget = "ssrf.internal_target_access"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	if !sctx.Aggressive {
@@ -92,7 +95,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Title:       "Proxy reaches internal host " + t.host + " via SSRF (" + t.kind + ")",
 			Description: "An absolute-form request for http://" + t.host + "/ was forwarded by the proxy and returned a response distinct from how it answers an unreachable host — the proxy connected to " + t.host + " (" + t.kind + ") on the client's behalf. This exposes internal-only surfaces to any external client; the cloud metadata endpoint in particular can leak instance credentials.",
 			Evidence:    "GET http://" + t.host + "/ -> " + status(r) + " " + ssrfprobe.BodySignature(r.Body) + "; unreachable baseline -> " + baselineDesc(baseline),
-			Metadata:    map[string]string{"host": t.host, "kind": t.kind},
+			Metadata:    map[string]string{probebase.MetadataCode: CodeInternalTarget, "host": t.host, "kind": t.kind},
 		})
 	}
 	return harnessx.Result{Observations: observations}, nil

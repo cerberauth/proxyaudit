@@ -3,6 +3,7 @@ name: "Clickjacking Protection Missing"
 description: "Tests for X-Frame-Options or a CSP frame-ancestors directive that would prevent the response from being framed."
 tags:
   - headers
+  - scope:resource
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["clickjacking-protection-missing"]

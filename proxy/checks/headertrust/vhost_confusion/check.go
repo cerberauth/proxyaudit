@@ -33,6 +33,9 @@ var candidateHosts = []string{
 
 const maxEvidenceLen = 120
 
+// Code carried in the Metadata of this check's observations.
+const CodeVirtualHostConfusion = "host_header.virtual_host_confusion"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -58,7 +61,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Title:       "Virtual-host confusion via crafted Host header: " + host,
 			Description: "Sending Host: " + host + " returned a different response body than the request's own host, indicating the proxy or origin routes to a different backend based on the client-supplied Host header — an attacker able to reach this listener could use it to route to an unintended (e.g. internal/admin) backend.",
 			Evidence:    "GET with own Host -> " + truncate(baseline.Body) + "; GET with Host: " + host + " -> " + truncate(spoofed.Body),
-			Metadata:    map[string]string{"host": host},
+			Metadata:    map[string]string{probebase.MetadataCode: CodeVirtualHostConfusion, "host": host},
 		})
 	}
 

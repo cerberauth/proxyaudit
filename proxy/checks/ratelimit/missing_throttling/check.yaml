@@ -4,6 +4,7 @@ description: "Sends a small bounded burst from a single client and reports when 
 tags:
   - rate-limiting
   - dos
+  - scope:host
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["missing-rate-limiting"]

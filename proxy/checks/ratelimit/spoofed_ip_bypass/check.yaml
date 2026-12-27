@@ -4,6 +4,7 @@ description: "For a proxy that does throttle, tests whether the rate limit is ke
 tags:
   - rate-limiting
   - dos
+  - scope:host
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["rate-limit-bypass-spoofed-ip"]

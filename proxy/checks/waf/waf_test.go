@@ -29,6 +29,7 @@ func run(t *testing.T, srv *httptest.Server, check harnessx.Check) harnessx.Scan
 	engine := harnessx.New(harnessx.WithChecks(check))
 	summary, err := engine.Run(context.Background(), target)
 	require.NoError(t, err)
+	assertCoded(t, summary.Observations)
 	return summary
 }
 
@@ -197,6 +198,7 @@ func runAt(t *testing.T, srv *httptest.Server, path string, check harnessx.Check
 	target := scanctx.NewTarget(srv.URL+path, &scanctx.ScanContext{HTTPClient: srv.Client()})
 	summary, err := harnessx.New(harnessx.WithChecks(check)).Run(context.Background(), target)
 	require.NoError(t, err)
+	assertCoded(t, summary.Observations)
 	return summary
 }
 
@@ -218,4 +220,11 @@ func TestWAFParamFor(t *testing.T) {
 	assert.Equal(t, "my param", probebase.WAFParamFor("https://example.com/?my%20param=1"))
 	assert.Equal(t, "flag", probebase.WAFParamFor("https://example.com/?flag"))
 	assert.Equal(t, "proxyaudit", probebase.WAFParamFor("https://example.com/?=x"))
+}
+
+func assertCoded(t *testing.T, observations []harnessx.Observation) {
+	t.Helper()
+	for _, o := range observations {
+		assert.NotEmpty(t, o.Metadata[probebase.MetadataCode], o.Title)
+	}
 }

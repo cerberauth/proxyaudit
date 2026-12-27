@@ -5,6 +5,7 @@ tags:
   - tls
   - transport
   - headers
+  - scope:host
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["missing-hsts"]

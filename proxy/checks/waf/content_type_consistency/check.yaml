@@ -4,6 +4,7 @@ description: "Delivers each baseline payload as a query parameter and in form, J
 tags:
   - waf
   - filtering
+  - scope:resource
 findings: ["waf-content-type-inconsistency"]
 cost:
   requests: 30

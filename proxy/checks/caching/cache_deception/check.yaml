@@ -4,6 +4,7 @@ description: "Appends a static-file extension or a nonexistent sub-path to the r
 tags:
   - caching
   - cache-deception
+  - scope:resource
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["web-cache-deception"]

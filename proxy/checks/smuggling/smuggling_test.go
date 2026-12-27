@@ -84,6 +84,7 @@ func run(t *testing.T, url string, aggressive bool) harnessx.ScanSummary {
 	engine := harnessx.New(harnessx.WithChecks(probebase.HTTPFetchCheck, ambiguousframing.Check))
 	summary, err := engine.Run(context.Background(), target)
 	require.NoError(t, err)
+	assertCoded(t, summary.Observations)
 	return summary
 }
 
@@ -121,4 +122,11 @@ func skipped(summary harnessx.ScanSummary) bool {
 		}
 	}
 	return false
+}
+
+func assertCoded(t *testing.T, observations []harnessx.Observation) {
+	t.Helper()
+	for _, o := range observations {
+		assert.NotEmpty(t, o.Metadata[probebase.MetadataCode], o.Title)
+	}
 }

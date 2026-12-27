@@ -3,6 +3,7 @@ name: "Exposed Proxy Management or Admin Interface"
 description: "Probes a fixed list of known reverse-proxy/gateway management paths (Traefik dashboard/API, HAProxy stats, Envoy admin) to test whether they are reachable without authentication."
 tags:
   - disclosure
+  - scope:host
 depends_on: []
 findings: ["exposed-management-interface"]
 cost:

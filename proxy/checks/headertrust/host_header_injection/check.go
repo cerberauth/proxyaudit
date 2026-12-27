@@ -28,6 +28,9 @@ var Def = findings.Catalog.MustParseCheckDefYAML("host_header_injection", checkY
 // straight from the request's Host header.
 var candidatePaths = []string{"/", "/password-reset", "/reset-password", "/forgot-password"}
 
+// Code carried in the Metadata of this check's observations.
+const CodeTrusted = "host_header.trusted"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -49,7 +52,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Title:       "Host header value trusted in response",
 			Description: "A spoofed Host header value was reflected back in the response, suggesting the origin builds absolute URLs (e.g. password-reset links, redirects, canonical links) directly from the client-supplied Host header — a host-header-injection/poisoning risk.",
 			Evidence:    "GET " + path + " with Host: " + probebase.SpoofedHostMarker + "; reflected in " + reflectionLocation(result),
-			Metadata:    map[string]string{"header": "Host", "path": path},
+			Metadata:    map[string]string{probebase.MetadataCode: CodeTrusted, "header": "Host", "path": path},
 		}}}, nil
 	}
 

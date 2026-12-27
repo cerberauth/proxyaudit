@@ -28,6 +28,9 @@ func status(r *probebase.FetchResult) string {
 	return fmt.Sprintf("%d %s", r.StatusCode, http.StatusText(r.StatusCode))
 }
 
+// Code carried in the Metadata of this check's observations.
+const CodeContentTypeInconsistent = "waf.content_type_inconsistent"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	param := probebase.WAFParamFor(target.URL)
@@ -76,10 +79,11 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Description: "The " + label + " payload " + p.Value + " was blocked when delivered as " + strings.Join(blocked, ", ") + ", but passed through when delivered as " + strings.Join(passed, ", ") + ". The filter only inspects the content types and encodings it parses, so an attacker can simply choose one it skips.",
 			Evidence:    strings.Join(evidence, "; "),
 			Metadata: map[string]string{
-				"category": p.Category,
-				"payload":  p.Value,
-				"blocked":  strings.Join(blocked, ", "),
-				"passed":   strings.Join(passed, ", "),
+				probebase.MetadataCode: CodeContentTypeInconsistent,
+				"category":             p.Category,
+				"payload":              p.Value,
+				"blocked":              strings.Join(blocked, ", "),
+				"passed":               strings.Join(passed, ", "),
 			},
 		})
 	}

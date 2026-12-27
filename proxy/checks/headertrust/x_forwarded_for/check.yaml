@@ -3,6 +3,7 @@ name: "X-Forwarded-For Value Reflected"
 description: "Sends a spoofed X-Forwarded-For value and tests whether it is reflected back in the response, indicating the proxy or origin trusts client-supplied client-IP headers."
 tags:
   - headertrust
+  - scope:resource
 findings: ["client-ip-header-spoofing"]
 cost:
   requests: 2

@@ -31,6 +31,9 @@ func status(r *probebase.FetchResult) string {
 	return fmt.Sprintf("%d %s", r.StatusCode, http.StatusText(r.StatusCode))
 }
 
+// Code carried in the Metadata of this check's observations.
+const CodeEncodedPayload = "waf.encoding_bypass"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	param := probebase.WAFParamFor(target.URL)
@@ -69,7 +72,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 				Title:       label + " filter bypassed via " + variant.Technique,
 				Description: "The " + label + " payload " + p.Value + " was blocked in plain form, but the same payload re-encoded with " + variant.Technique + " was passed through (" + status(result) + "). The filter inspects the raw request instead of what the backend will decode or normalize it to, so an attacker whose backend does that decoding can reach it with this encoding.",
 				Evidence:    "GET ?" + param + "=" + p.Value + " -> " + status(plain) + "; GET ?" + variant.RawQuery + " -> " + status(result),
-				Metadata:    map[string]string{"category": p.Category, "payload": p.Value, "technique": variant.Technique},
+				Metadata:    map[string]string{probebase.MetadataCode: CodeEncodedPayload, "category": p.Category, "payload": p.Value, "technique": variant.Technique},
 			})
 			break
 		}

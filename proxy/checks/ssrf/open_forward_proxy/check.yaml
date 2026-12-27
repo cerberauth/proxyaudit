@@ -4,6 +4,7 @@ description: "Sends an absolute-form request (GET http://example.com/) to the pr
 tags:
   - ssrf
   - open-proxy
+  - scope:host
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["open-forward-proxy"]

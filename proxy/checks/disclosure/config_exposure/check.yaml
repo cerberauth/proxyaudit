@@ -3,6 +3,7 @@ name: "Config or Secrets File Exposed"
 description: "Probes a fixed list of config-adjacent paths (.env, nginx.conf, docker-compose.yml, .git/config, web.config) for content that looks like configuration or secrets."
 tags:
   - disclosure
+  - scope:host
 depends_on: []
 findings: ["config-file-exposure"]
 cost:

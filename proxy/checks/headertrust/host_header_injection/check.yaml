@@ -3,6 +3,7 @@ name: "Host Header Value Trusted"
 description: "Sends a spoofed Host header and tests whether it is reflected back in the response (e.g. in a password-reset link, redirect Location, or canonical link), indicating host-header-injection/poisoning trust."
 tags:
   - headertrust
+  - scope:resource
 findings: ["host-header-injection"]
 cost:
   requests: 4

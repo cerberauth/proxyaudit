@@ -3,6 +3,7 @@ name: "Referrer-Policy Header Missing"
 description: "Tests for the presence of a Referrer-Policy header."
 tags:
   - headers
+  - scope:resource
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["missing-referrer-policy"]

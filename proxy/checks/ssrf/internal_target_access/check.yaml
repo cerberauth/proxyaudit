@@ -4,6 +4,7 @@ description: "When the proxy honors absolute-form request-targets, probes whethe
 tags:
   - ssrf
   - open-proxy
+  - scope:host
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["ssrf-internal-access"]

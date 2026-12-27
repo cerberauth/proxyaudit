@@ -83,6 +83,9 @@ var variants = []variant{
 	},
 }
 
+// Code carried in the Metadata of this check's observations.
+const CodeAmbiguousFraming = "smuggling.ambiguous_framing"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	if !sctx.Aggressive {
@@ -113,7 +116,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Title:       "Proxy accepts ambiguous request framing (" + v.title + ")",
 			Description: "A request with " + v.why + " was accepted by the proxy (" + describe(resp) + ") instead of being rejected as RFC 9112 requires. If the back-end resolves the message length differently from this front-end, the mismatch is a request-smuggling / desync primitive. This check does not attempt the desync itself — it reports only that the malformed framing was not rejected.",
 			Evidence:    "POST " + path + " with " + v.title + " -> " + describe(resp) + "; well-formed control -> " + describe(control),
-			Metadata:    map[string]string{"variant": v.id, "status": statusText(resp)},
+			Metadata:    map[string]string{probebase.MetadataCode: CodeAmbiguousFraming, "variant": v.id, "status": statusText(resp)},
 		})
 	}
 	return harnessx.Result{Observations: observations}, nil

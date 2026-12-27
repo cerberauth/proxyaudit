@@ -15,5 +15,24 @@ func newEngine(checks []harnessx.Check, opts ...harnessx.Option) *harnessx.Engin
 
 func newCatalogCmd() *cobra.Command {
 	checks, _ := proxy.AllChecks()
-	return catalog.NewCommand(catalog.New(name, newEngine(checks), catalog.Findings(findings.Catalog)...))
+	cmd := catalog.NewCommand(catalog.New(name, newEngine(checks), catalog.Findings(findings.Catalog)...))
+	acceptShortIDs(cmd)
+	return cmd
+}
+
+// acceptShortIDs lets "catalog show" take a check ID without its "proxy."
+// prefix.
+func acceptShortIDs(catalogCmd *cobra.Command) {
+	for _, sub := range catalogCmd.Commands() {
+		if sub.Name() != "show" {
+			continue
+		}
+		run := sub.RunE
+		sub.RunE = func(cmd *cobra.Command, args []string) error {
+			if len(args) > 0 {
+				args[0] = proxy.ResolveCheckID(args[0])
+			}
+			return run(cmd, args)
+		}
+	}
 }

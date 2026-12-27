@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/json"
+	"io"
 	"mime/multipart"
 	"net/http"
 	"net/url"
@@ -88,7 +89,7 @@ func ProbeWAF(ctx context.Context, sctx *scanctx.ScanContext, baseURL string, wr
 	u.RawQuery = wr.RawQuery
 	u.Fragment = ""
 
-	req, err := http.NewRequestWithContext(ctx, wr.Method, u.String(), bytes.NewReader(wr.Body))
+	req, err := sctx.Request(ctx, wr.Method, u.String(), wafBody(wr.Body))
 	if err != nil {
 		return nil, err
 	}
@@ -96,6 +97,15 @@ func ProbeWAF(ctx context.Context, sctx *scanctx.ScanContext, baseURL string, wr
 		req.Header[name] = values
 	}
 	return do(sctx.HTTPClient, req)
+}
+
+// wafBody returns a nil reader for an empty body, so a probe without one
+// keeps the request factory's.
+func wafBody(body []byte) io.Reader {
+	if len(body) == 0 {
+		return nil
+	}
+	return bytes.NewReader(body)
 }
 
 // wafBlockStatuses are the statuses WAFs and filtering proxies answer a

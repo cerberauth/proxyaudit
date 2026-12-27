@@ -40,6 +40,8 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	httpURL := *u
 	httpURL.Scheme = "http"
 
+	// A bare request: the request factory's credentials must not travel
+	// over plain HTTP.
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, httpURL.String(), nil)
 	if err != nil {
 		return harnessx.Result{Err: err}, nil

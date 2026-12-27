@@ -4,6 +4,7 @@ description: "Tests whether the Server or X-Powered-By response headers disclose
 tags:
   - headers
   - disclosure
+  - scope:resource
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["server-banner-disclosure"]

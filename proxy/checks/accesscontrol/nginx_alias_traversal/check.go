@@ -54,6 +54,9 @@ var skipUnlessNginx = harnessx.SkipWhen(func(_ context.Context, _ harnessx.Targe
 	return ""
 })
 
+// Code carried in the Metadata of this check's observations.
+const CodeAliasTraversal = "nginx.alias_traversal"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -81,7 +84,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Title:       "Nginx off-by-slash alias traversal at " + prefix,
 			Description: "GET " + offBySlashPath + " — the location prefix " + prefix + " with no '/' separator before the filename — returned the same content as GET " + slashPath + ". This means the location matching " + prefix + " has no trailing slash, so nginx strips only the literal prefix and appends the remainder of the request path verbatim to the alias directory. An attacker can substitute a \"../\" traversal for the filename (e.g. " + prefix + "../) to escape the aliased directory and reach files outside it.",
 			Evidence:    "GET " + slashPath + " -> " + http.StatusText(baseline.StatusCode) + "; GET " + offBySlashPath + " -> " + http.StatusText(result.StatusCode) + " (identical body)",
-			Metadata:    map[string]string{"prefix": prefix, "off_by_slash_path": offBySlashPath},
+			Metadata:    map[string]string{probebase.MetadataCode: CodeAliasTraversal, "prefix": prefix, "off_by_slash_path": offBySlashPath},
 		})
 	}
 

@@ -62,6 +62,9 @@ func bypassVariants(path string) []string {
 	}
 }
 
+// Code carried in the Metadata of this check's observations.
+const CodePathBypass = "access_control.path_normalization_bypass"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -88,7 +91,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 				Title:       "Access control bypassed via path normalization at " + path,
 				Description: "GET " + path + " was denied (" + http.StatusText(baseline.StatusCode) + "), but GET " + variant + " — a case/encoding/traversal variant of the same path that a backend commonly normalizes away — succeeded (" + http.StatusText(result.StatusCode) + "). The access control is matching on the raw, unnormalized path instead of the path the backend will actually resolve, letting an attacker reach this endpoint with a differently-formatted request.",
 				Evidence:    "GET " + path + " -> " + http.StatusText(baseline.StatusCode) + "; GET " + variant + " -> " + http.StatusText(result.StatusCode),
-				Metadata:    map[string]string{"path": path, "bypass_path": variant},
+				Metadata:    map[string]string{probebase.MetadataCode: CodePathBypass, "path": path, "bypass_path": variant},
 			})
 			break
 		}

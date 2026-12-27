@@ -36,7 +36,7 @@ func ProbePathWithHeaders(ctx context.Context, sctx *scanctx.ScanContext, baseUR
 		return nil, err
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, resolved, nil)
+	req, err := sctx.Request(ctx, http.MethodGet, resolved, nil)
 	if err != nil {
 		return nil, err
 	}

@@ -4,6 +4,7 @@ description: "Tests every Set-Cookie header in the response for the Secure, Http
 tags:
   - headers
   - cookies
+  - scope:resource
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["cookie-missing-httponly", "cookie-missing-secure", "cookie-weak-samesite"]

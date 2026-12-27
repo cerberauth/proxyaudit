@@ -5,7 +5,9 @@ package caching
 
 import (
 	"context"
+	"maps"
 	"net/http"
+	"slices"
 	"time"
 
 	cache "github.com/cerberauth/cache-detective/cache"
@@ -43,6 +45,21 @@ var Defs = map[harnessx.CheckID]checkdef.CheckDef{
 	cdcheckbase.CheckIDCacheDeception: cachedeception.Def,
 }
 
+// Codes carried in the Metadata of the caching observations.
+const (
+	CodeAuthenticatedCacheable = "cache.authenticated_cacheable"
+	CodeVaryInconsistent       = "cache.vary_inconsistent"
+	CodeUnkeyedHeader          = "cache.unkeyed_header"
+	CodeDeception              = "cache.deception"
+)
+
+var codes = map[harnessx.CheckID]string{
+	cdcheckbase.CheckIDAuthCacheable:  CodeAuthenticatedCacheable,
+	cdcheckbase.CheckIDVaryKey:        CodeVaryInconsistent,
+	cdcheckbase.CheckIDUnkeyedHeader:  CodeUnkeyedHeader,
+	cdcheckbase.CheckIDCacheDeception: CodeDeception,
+}
+
 // supporting are the pack checks the reported ones read results from; they
 // run but stay internal. Any other pack check is skipped.
 var supporting = map[harnessx.CheckID]bool{
@@ -59,11 +76,54 @@ func NewProbeCtx(sctx *scanctx.ScanContext) *cdcheckbase.ProbeCtx {
 		timeout = sctx.HTTPClient.Timeout
 	}
 	return cache.NewProbeCtx(cdcheckbase.ProbeCtx{
+		NewRequest:  sctx.NewRequest,
 		Probe:       probe.New(probe.WithTransport(transport), probe.WithTimeout(timeout)),
 		BearerToken: authProbeBearer,
 		Cookies:     []cdcheckbase.Cookie{{Name: authProbeCookieName, Value: authProbeCookie}},
 		Aggressive:  sctx.Aggressive,
 	})
+}
+
+// useOwnCredentials drops the synthetic credentials when the request factory
+// already authenticates, so they don't replace the embedder's.
+func useOwnCredentials(ctx context.Context, sctx *scanctx.ScanContext, url string, pctx *cdcheckbase.ProbeCtx) {
+	if sctx.NewRequest == nil {
+		return
+	}
+	req, err := sctx.NewRequest(ctx, http.MethodGet, url)
+	if err != nil || (req.Header.Get("Authorization") == "" && req.Header.Get("Cookie") == "") {
+		return
+	}
+	pctx.BearerToken, pctx.Cookies, pctx.Authenticated = "", nil, true
+}
+
+// addCode sets the observation code on every result of check.
+func addCode(check *harnessx.Check, code string) {
+	tag := func(r harnessx.Result) harnessx.Result {
+		observations := slices.Clone(r.Observations)
+		for i := range observations {
+			metadata := maps.Clone(observations[i].Metadata)
+			if metadata == nil {
+				metadata = map[string]string{}
+			}
+			metadata[probebase.MetadataCode] = code
+			observations[i].Metadata = metadata
+		}
+		r.Observations = observations
+		return r
+	}
+	if run := check.Run; run != nil {
+		check.Run = func(ctx context.Context, target harnessx.Target, store harnessx.ResultStore) (harnessx.Result, error) {
+			r, err := run(ctx, target, store)
+			return tag(r), err
+		}
+	}
+	if run := check.RunVariant; run != nil {
+		check.RunVariant = func(ctx context.Context, target harnessx.Target, variant string, store harnessx.ResultStore) (harnessx.Result, error) {
+			r, err := run(ctx, target, variant, store)
+			return tag(r), err
+		}
+	}
 }
 
 // Checks returns the caching checks, ready to register next to
@@ -90,8 +150,11 @@ func Checks() []harnessx.Check {
 		ContextID: ContextID,
 		DependsOn: []harnessx.CheckID{probebase.HTTPFetchCheckID},
 		Skip:      probebase.SkipUnlessFetched,
-		Context: func(_ context.Context, target harnessx.Target, _ *harnessx.Resource) (any, error) {
-			return NewProbeCtx(scanctx.TargetContext(target)), nil
+		Context: func(ctx context.Context, target harnessx.Target, _ *harnessx.Resource) (any, error) {
+			sctx := scanctx.TargetContext(target)
+			pctx := NewProbeCtx(sctx)
+			useOwnCredentials(ctx, sctx, target.URL, pctx)
+			return pctx, nil
 		},
 	})
 
@@ -104,6 +167,7 @@ func Checks() []harnessx.Check {
 			switch {
 			case reported:
 				applyDef(&checks[i], def)
+				addCode(&checks[i], codes[pc.ID])
 			case supporting[pc.ID]:
 				checks[i].Internal = true
 			default:
