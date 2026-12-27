@@ -21,6 +21,9 @@ var Def = findings.Catalog.MustParseCheckDefYAML("true_client_ip", checkYAML)
 
 const headerName = "True-Client-IP"
 
+// Code carried in the Metadata of this check's observations.
+const CodeReflected = "true_client_ip.reflected"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -39,7 +42,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		Title:       "True-Client-IP value reflected in response",
 		Description: "A spoofed " + headerName + " value was reflected back in the response, suggesting the proxy or an origin it trusts treats this single-hop client-supplied header as authoritative.",
 		Evidence:    "sent " + headerName + ": " + probebase.SpoofedIPMarker + "; reflected in " + reflectionLocation(result),
-		Metadata:    map[string]string{"header": headerName},
+		Metadata:    map[string]string{probebase.MetadataCode: CodeReflected, "header": headerName},
 	}}}, nil
 })
 

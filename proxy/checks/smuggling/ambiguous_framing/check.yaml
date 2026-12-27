@@ -4,6 +4,7 @@ description: "Sends requests with RFC-violating, ambiguous message length — co
 tags:
   - smuggling
   - desync
+  - scope:host
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["request-smuggling"]

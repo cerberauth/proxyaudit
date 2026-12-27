@@ -5,7 +5,9 @@
 package scanctx
 
 import (
+	"context"
 	"crypto/x509"
+	"io"
 	"net/http"
 
 	"github.com/cerberauth/harnessx"
@@ -50,6 +52,59 @@ type ScanContext struct {
 	// certificate chain. Nil means the system trust store. Tests set this
 	// to a pool containing the test server's self-signed certificate.
 	RootCAs *x509.CertPool
+
+	// NewRequest, when set, builds the base request of the probes, so an
+	// embedder controls their method, body, headers and credentials; the
+	// transport and rate limit come from HTTPClient. See Request.
+	NewRequest RequestFactory
+
+	// Response, when set, is a response already obtained for the target URL,
+	// used instead of sending the shared fetch.
+	Response *Response
+}
+
+// RequestFactory builds the base request of a probe. method and url are what
+// the probe sends by default. A GET probe stands for the request of the
+// resource under test, so the factory may answer it with another method and
+// a body; any other method is part of the probe and is kept.
+type RequestFactory func(ctx context.Context, method, url string) (*http.Request, error)
+
+// Response is an HTTP response an embedder already holds for the target.
+type Response struct {
+	StatusCode int
+	Header     http.Header
+	Body       []byte
+}
+
+// Request builds a probe request from NewRequest, or a bare request without
+// it. The probe's own body, when not nil, replaces the factory's; the caller
+// sets its headers on the result.
+func (s *ScanContext) Request(ctx context.Context, method, url string, body io.Reader) (*http.Request, error) {
+	bare, err := http.NewRequestWithContext(ctx, method, url, body)
+	if err != nil || s.NewRequest == nil {
+		return bare, err
+	}
+	req, err := s.NewRequest(ctx, method, url)
+	if err != nil {
+		return nil, err
+	}
+	if method != http.MethodGet {
+		req.Method = method
+	}
+	if body != nil {
+		req.Body, req.GetBody, req.ContentLength = bare.Body, bare.GetBody, bare.ContentLength
+	}
+	return req, nil
+}
+
+// NoRedirectClient returns HTTPClient set up to return redirects instead of
+// following them.
+func (s *ScanContext) NoRedirectClient() *http.Client {
+	client := *s.HTTPClient
+	client.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
+	return &client
 }
 
 // NewTarget builds a harnessx.Target for url carrying sctx as Target.Data,
@@ -70,7 +125,10 @@ func TargetContext(target harnessx.Target) *ScanContext {
 		sctx = &ScanContext{}
 	}
 	if sctx.HTTPClient == nil {
-		sctx.HTTPClient = http.DefaultClient
+		// Checks run concurrently on the same context: default a copy.
+		defaulted := *sctx
+		defaulted.HTTPClient = http.DefaultClient
+		return &defaulted
 	}
 	return sctx
 }

@@ -52,7 +52,7 @@ func ProbeWithHeader(ctx context.Context, sctx *scanctx.ScanContext, url, header
 // trust-boundary header in the same request (e.g. comparing RFC 7239
 // Forwarded against legacy headers).
 func ProbeWithHeaders(ctx context.Context, sctx *scanctx.ScanContext, url string, headers map[string]string, marker string) (*ReflectionResult, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	req, err := sctx.Request(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -63,15 +63,7 @@ func ProbeWithHeaders(ctx context.Context, sctx *scanctx.ScanContext, url string
 	// Reflection is judged on the immediate response, not wherever a
 	// redirect might lead (e.g. a spoofed X-Forwarded-Host reflected into
 	// a Location header would otherwise send this probe off-target).
-	client := &http.Client{
-		Transport: sctx.HTTPClient.Transport,
-		Timeout:   sctx.HTTPClient.Timeout,
-		CheckRedirect: func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
-	}
-
-	fetched, err := do(client, req)
+	fetched, err := do(sctx.NoRedirectClient(), req)
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +84,7 @@ func ProbeWithHeaders(ctx context.Context, sctx *scanctx.ScanContext, url string
 // whether the origin trusts the client-supplied Host header directly
 // (as opposed to X-Forwarded-Host, covered by ProbeWithHeader).
 func ProbeWithHost(ctx context.Context, sctx *scanctx.ScanContext, url, host, marker string) (*ReflectionResult, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	req, err := sctx.Request(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -101,15 +93,7 @@ func ProbeWithHost(ctx context.Context, sctx *scanctx.ScanContext, url, host, ma
 	// Reflection is judged on the immediate response, not wherever a
 	// redirect might lead (e.g. a spoofed Host reflected into a Location
 	// header would otherwise send this probe off-target).
-	client := &http.Client{
-		Transport: sctx.HTTPClient.Transport,
-		Timeout:   sctx.HTTPClient.Timeout,
-		CheckRedirect: func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
-	}
-
-	fetched, err := do(client, req)
+	fetched, err := do(sctx.NoRedirectClient(), req)
 	if err != nil {
 		return nil, err
 	}

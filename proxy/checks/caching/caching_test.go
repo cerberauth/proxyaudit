@@ -44,6 +44,7 @@ func runEngineAtURL(t *testing.T, url string, client *http.Client, aggressive bo
 			obs = append(obs, o)
 		}
 	}
+	assertCoded(t, obs)
 	return obs
 }
 
@@ -198,4 +199,11 @@ func TestCacheDeception_NoStoreOnDeceptivePath_NoFindings(t *testing.T) {
 
 	obs := runEngineAtURL(t, srv.URL+"/account", srv.Client(), true, cachedeception.Def)
 	assert.Empty(t, obs)
+}
+
+func assertCoded(t *testing.T, observations []harnessx.Observation) {
+	t.Helper()
+	for _, o := range observations {
+		assert.NotEmpty(t, o.Metadata[probebase.MetadataCode], o.Title)
+	}
 }

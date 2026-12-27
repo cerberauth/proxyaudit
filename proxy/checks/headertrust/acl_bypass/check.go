@@ -41,6 +41,9 @@ func granted(status int) bool {
 	return status >= http.StatusOK && status < http.StatusMultipleChoices
 }
 
+// Code carried in the Metadata of this check's observations.
+const CodeClientIPBypass = "access_control.client_ip_bypass"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -70,7 +73,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 				Title:       "IP-based access control bypassed via spoofed client-IP header at " + path,
 				Description: "GET " + path + " was denied (" + http.StatusText(baseline.StatusCode) + ") without a client-IP header, but succeeded (" + http.StatusText(spoofed.StatusCode) + ") once a spoofed loopback X-Forwarded-For/X-Real-IP header was sent — the access control trusts the client-supplied header instead of the real connection address, letting an attacker reach this endpoint or bypass a downstream rate limit keyed on the same header.",
 				Evidence:    "GET " + path + " -> " + http.StatusText(baseline.StatusCode) + "; GET " + path + " with X-Forwarded-For/X-Real-IP: " + ip + " -> " + http.StatusText(spoofed.StatusCode),
-				Metadata:    map[string]string{"path": path, "spoofed_ip": ip},
+				Metadata:    map[string]string{probebase.MetadataCode: CodeClientIPBypass, "path": path, "spoofed_ip": ip},
 			})
 			break
 		}

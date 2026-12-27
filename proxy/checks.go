@@ -7,8 +7,11 @@
 package proxy
 
 import (
+	"slices"
+
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/harnessx/embed"
 
 	methodbypass "github.com/cerberauth/proxyaudit/proxy/checks/accesscontrol/method_bypass"
 	nginxaliastraversal "github.com/cerberauth/proxyaudit/proxy/checks/accesscontrol/nginx_alias_traversal"
@@ -55,6 +58,42 @@ import (
 	encodingbypass "github.com/cerberauth/proxyaudit/proxy/checks/waf/encoding_bypass"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 )
+
+// Tags telling an embedder how often to run a check: once per host:port, or
+// once per resource URL.
+const (
+	TagScopeHost     = "scope:host"
+	TagScopeResource = "scope:resource"
+)
+
+// ChecksTagged returns the checks carrying tag, along with the checks they
+// depend on.
+func ChecksTagged(tag string) []harnessx.Check {
+	checks, _ := AllChecks()
+	var ids []harnessx.CheckID
+	for _, c := range checks {
+		if slices.Contains(c.Tags, tag) {
+			ids = append(ids, c.ID)
+		}
+	}
+	selected, err := embed.Select(checks, ids...)
+	if err != nil {
+		panic(err) // every ID comes from checks itself
+	}
+	return selected
+}
+
+// ResolveCheckID returns the ID of the check named id, which may omit the
+// "proxy." prefix. An id naming no check is returned unchanged.
+func ResolveCheckID(id string) string {
+	checks, _ := AllChecks()
+	for _, c := range checks {
+		if string(c.ID) == "proxy."+id {
+			return string(c.ID)
+		}
+	}
+	return id
+}
 
 // AllChecks returns every v0.1 proxy check (shared probes first, in
 // dependency order) along with their CheckDef metadata (CVSS/CWE/OWASP),

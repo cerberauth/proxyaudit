@@ -28,6 +28,7 @@ func runEngine(t *testing.T, srv *httptest.Server, checks ...harnessx.Check) []h
 	engine := harnessx.New(harnessx.WithChecks(checks...))
 	summary, err := engine.Run(context.Background(), target)
 	require.NoError(t, err)
+	assertCoded(t, summary.Observations)
 	return summary.Observations
 }
 
@@ -158,4 +159,11 @@ func TestNginxAliasTraversal_NonNginxServer_Skipped(t *testing.T) {
 
 	obs := runEngine(t, srv, probebase.HTTPFetchCheck, nginxaliastraversal.Check)
 	assert.Empty(t, obs)
+}
+
+func assertCoded(t *testing.T, observations []harnessx.Observation) {
+	t.Helper()
+	for _, o := range observations {
+		assert.NotEmpty(t, o.Metadata[probebase.MetadataCode], o.Title)
+	}
 }

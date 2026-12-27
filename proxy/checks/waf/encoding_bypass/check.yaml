@@ -4,6 +4,7 @@ description: "For each baseline payload the WAF blocks in plain form, retries it
 tags:
   - waf
   - filtering
+  - scope:resource
 findings: ["waf-encoding-bypass"]
 cost:
   requests: 14

@@ -43,6 +43,9 @@ func freshIP(n int) string {
 	return fmt.Sprintf("198.51.100.%d", 1+n%250) // TEST-NET-2, non-routable but valid
 }
 
+// Code carried in the Metadata of this check's observations.
+const CodeSpoofedIPAccepted = "rate_limit.spoofed_ip_bypass"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	if !sctx.Aggressive {
@@ -83,7 +86,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Title:       "Rate limit bypassed via spoofed " + h,
 			Description: "The proxy throttled a burst from this client (plain request still returns " + strconv.Itoa(plain) + "), but the same request carrying a spoofed " + h + ": " + ip + " was served normally (" + strconv.Itoa(spoofed) + "). The rate limit is keyed on the client-supplied " + h + " header rather than the real connection peer, so an attacker resets it at will by rotating that header — defeating the throttle.",
 			Evidence:    "plain -> " + strconv.Itoa(plain) + "; " + h + ": " + ip + " -> " + strconv.Itoa(spoofed),
-			Metadata:    map[string]string{"header": h, "plain_status": strconv.Itoa(plain), "spoofed_status": strconv.Itoa(spoofed)},
+			Metadata:    map[string]string{probebase.MetadataCode: CodeSpoofedIPAccepted, "header": h, "plain_status": strconv.Itoa(plain), "spoofed_status": strconv.Itoa(spoofed)},
 		}}}, nil
 	}
 	return harnessx.Result{}, nil

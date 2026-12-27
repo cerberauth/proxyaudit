@@ -4,6 +4,7 @@ description: "Sends one request carrying a single 128 KiB header — above commo
 tags:
   - rate-limiting
   - dos
+  - scope:host
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["oversized-request-headers"]

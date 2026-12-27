@@ -22,6 +22,7 @@ import (
 	xforwardedfor "github.com/cerberauth/proxyaudit/proxy/checks/headertrust/x_forwarded_for"
 	xforwardedhost "github.com/cerberauth/proxyaudit/proxy/checks/headertrust/x_forwarded_host"
 	xrealip "github.com/cerberauth/proxyaudit/proxy/checks/headertrust/x_real_ip"
+	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
 
@@ -31,6 +32,7 @@ func runEngine(t *testing.T, srv *httptest.Server, checks ...harnessx.Check) []h
 	engine := harnessx.New(harnessx.WithChecks(checks...))
 	summary, err := engine.Run(context.Background(), target)
 	require.NoError(t, err)
+	assertCoded(t, summary.Observations)
 	return summary.Observations
 }
 
@@ -193,4 +195,11 @@ func TestForwardedConsistency_OnlyLegacyTrusted_Flagged(t *testing.T) {
 	obs := runEngine(t, srv, forwardedconsistency.Check)
 	require.NotEmpty(t, obs)
 	assert.Contains(t, obs[0].Title, "inconsistent")
+}
+
+func assertCoded(t *testing.T, observations []harnessx.Observation) {
+	t.Helper()
+	for _, o := range observations {
+		assert.NotEmpty(t, o.Metadata[probebase.MetadataCode], o.Title)
+	}
 }

@@ -4,6 +4,7 @@ description: "Tests whether the proxy still accepts deprecated protocol versions
 tags:
   - tls
   - transport
+  - scope:host
 depends_on:
   - "proxy.probe.tls_info"
 findings: ["tls-deprecated-protocol"]

@@ -42,6 +42,9 @@ const externalHost = "example.com"
 // confirm the proxy actually fetched it.
 var forwardMarkers = [][]byte{[]byte("Example Domain"), []byte("illustrative examples")}
 
+// Code carried in the Metadata of this check's observations.
+const CodeOpenForwardProxy = "ssrf.open_forward_proxy"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	if !sctx.Aggressive {
@@ -70,7 +73,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		Title:       "Proxy forwards absolute-URI requests to arbitrary external hosts (open proxy / SSRF)",
 		Description: "An absolute-form request (GET http://" + externalHost + "/) sent to the proxy was fulfilled by fetching " + externalHost + " and returning its content, which the backend never serves. The proxy honors the client-supplied request-target authority instead of routing only to its configured backend, so an attacker can reach any host the proxy can — external or internal — turning the proxy into an open relay and SSRF pivot.",
 		Evidence:    "GET http://" + externalHost + "/ -> " + ssrfprobe.BodySignature(probe.Body),
-		Metadata:    map[string]string{"forwarded_host": externalHost},
+		Metadata:    map[string]string{probebase.MetadataCode: CodeOpenForwardProxy, "forwarded_host": externalHost},
 	}}}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))
 

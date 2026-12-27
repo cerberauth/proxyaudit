@@ -30,6 +30,9 @@ var checkYAML []byte
 
 var Def = findings.Catalog.MustParseCheckDefYAML("missing_throttling", checkYAML)
 
+// Code carried in the Metadata of this check's observations.
+const CodeMissing = "rate_limit.missing"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	if !sctx.Aggressive {
@@ -48,6 +51,6 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		Title:       "Proxy enforces no per-client request throttling",
 		Description: "A burst of " + strconv.Itoa(len(statuses)) + " requests from a single client was served without any being rate-limited (no 429 or 503). The proxy applies no per-client throttling of its own, so one client can drive unbounded request load through to the backend. If rate limiting exists only at the backend or an external layer, it is not visible here and may not protect the backend from pre-auth floods.",
 		Evidence:    strconv.Itoa(len(statuses)) + " consecutive requests, none throttled (last status " + strconv.Itoa(statuses[len(statuses)-1]) + ")",
-		Metadata:    map[string]string{"requests": strconv.Itoa(len(statuses))},
+		Metadata:    map[string]string{probebase.MetadataCode: CodeMissing, "requests": strconv.Itoa(len(statuses))},
 	}}}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))

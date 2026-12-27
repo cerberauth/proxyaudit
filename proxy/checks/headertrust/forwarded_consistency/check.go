@@ -26,6 +26,12 @@ const (
 	legacyHeaderName    = "X-Forwarded-For"
 )
 
+// Codes carried in the Metadata of this check's observations.
+const (
+	CodeBothTrusted  = "forwarded.both_trusted"
+	CodeInconsistent = "forwarded.inconsistent"
+)
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -53,12 +59,14 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Title:       "Both Forwarded and X-Forwarded-For are trusted",
 			Description: "Distinct spoofed values sent in RFC 7239 Forwarded and legacy X-Forwarded-For were both reflected back, so the proxy/origin doesn't normalize to a single authoritative client-IP source — a request can pick whichever header favors it.",
 			Evidence:    "Forwarded reflected in " + describe(forwardedHeader) + "; X-Forwarded-For reflected in " + describe(legacyHeader),
+			Metadata:    map[string]string{probebase.MetadataCode: CodeBothTrusted},
 		})
 	case forwardedReflected != legacyReflected:
 		observations = append(observations, harnessx.Observation{
 			Title:       "Forwarded and X-Forwarded-For handling is inconsistent",
 			Description: "Only one of RFC 7239 Forwarded and legacy X-Forwarded-For was reflected back for the same request, indicating inconsistent trust between the two header formats.",
 			Evidence:    "Forwarded reflected: " + boolStr(forwardedReflected) + "; X-Forwarded-For reflected: " + boolStr(legacyReflected),
+			Metadata:    map[string]string{probebase.MetadataCode: CodeInconsistent},
 		})
 	}
 

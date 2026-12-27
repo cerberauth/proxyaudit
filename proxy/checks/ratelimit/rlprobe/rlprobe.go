@@ -24,7 +24,7 @@ func Throttled(status int) bool {
 // Get sends one GET to url with the given headers set and returns the
 // response status code (0 on a transport error).
 func Get(ctx context.Context, sctx *scanctx.ScanContext, url string, headers map[string]string) (int, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	req, err := sctx.Request(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return 0, err
 	}
@@ -33,15 +33,8 @@ func Get(ctx context.Context, sctx *scanctx.ScanContext, url string, headers map
 	}
 	// Don't follow redirects to another origin; the status of the proxy's
 	// own immediate response is what matters.
-	client := &http.Client{
-		Transport: sctx.HTTPClient.Transport,
-		Timeout:   sctx.HTTPClient.Timeout,
-		CheckRedirect: func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
-	}
 	harnessx.AddRequests(ctx, 1)
-	resp, err := client.Do(req)
+	resp, err := sctx.NoRedirectClient().Do(req)
 	if err != nil {
 		return 0, err
 	}

@@ -4,6 +4,7 @@ description: "Sends a baseline set of textbook SQL injection, cross-site scripti
 tags:
   - waf
   - filtering
+  - scope:resource
 findings: ["waf-baseline-payloads-not-blocked"]
 cost:
   requests: 10

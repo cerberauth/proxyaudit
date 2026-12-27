@@ -87,7 +87,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 })
 
 func probeMalformedRange(ctx context.Context, sctx *scanctx.ScanContext, baseURL string) (*probebase.PathResult, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL, nil)
+	req, err := sctx.Request(ctx, http.MethodGet, baseURL, nil)
 	if err != nil {
 		return nil, err
 	}

@@ -36,6 +36,9 @@ var Def = findings.Catalog.MustParseCheckDefYAML("oversized_header", checkYAML)
 // common proxy caps, far below anything that could itself exhaust memory.
 const headerBytes = 128 * 1024
 
+// Code carried in the Metadata of this check's observations.
+const CodeOversizedAccepted = "request.oversized_header_accepted"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	if !sctx.Aggressive {
@@ -68,6 +71,6 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		Title:       "Proxy accepts oversized request headers without a limit",
 		Description: "A request carrying a single " + strconv.Itoa(headerBytes/1024) + " KiB header was accepted (" + strconv.Itoa(oversized) + ") instead of being rejected with 431/400/413. The proxy enforces no request-header size cap, so a client can force large per-request allocations on the proxy and backend — a low-cost memory-pressure / denial-of-service vector.",
 		Evidence:    strconv.Itoa(headerBytes/1024) + " KiB header -> " + strconv.Itoa(oversized) + "; ordinary request -> " + strconv.Itoa(control),
-		Metadata:    map[string]string{"header_bytes": strconv.Itoa(headerBytes), "status": strconv.Itoa(oversized)},
+		Metadata:    map[string]string{probebase.MetadataCode: CodeOversizedAccepted, "header_bytes": strconv.Itoa(headerBytes), "status": strconv.Itoa(oversized)},
 	}}}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))

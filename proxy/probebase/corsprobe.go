@@ -28,7 +28,7 @@ type CORSResult struct {
 // Access-Control-Request-Method/-Headers), and returns the response so the
 // caller can inspect the Access-Control-* response headers.
 func ProbeCORS(ctx context.Context, sctx *scanctx.ScanContext, url, method string, headers map[string]string) (*CORSResult, error) {
-	req, err := http.NewRequestWithContext(ctx, method, url, nil)
+	req, err := sctx.Request(ctx, method, url, nil)
 	if err != nil {
 		return nil, err
 	}

@@ -52,7 +52,7 @@ func RoundTrip(ctx context.Context, sctx *scanctx.ScanContext, url, authority, m
 	tr := &http.Transport{TLSClientConfig: tlsConfig(sctx), Protocols: &protocols}
 	defer tr.CloseIdleConnections()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	req, err := sctx.Request(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return &Result{Err: err}
 	}

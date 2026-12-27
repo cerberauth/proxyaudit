@@ -58,7 +58,11 @@ var HTTPFetchCheck = checkdef.NewCheck(
 	func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 		sctx := scanctx.TargetContext(target)
 
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, target.URL, nil)
+		if sctx.Response != nil {
+			return harnessx.DataResult(prefetched(sctx.Response)), nil
+		}
+
+		req, err := sctx.Request(ctx, http.MethodGet, target.URL, nil)
 		if err != nil {
 			return harnessx.DataResult(&FetchResult{Err: err}), nil
 		}
@@ -70,6 +74,19 @@ var HTTPFetchCheck = checkdef.NewCheck(
 		return harnessx.DataResult(result), nil
 	},
 )
+
+func prefetched(r *scanctx.Response) *FetchResult {
+	header := make(http.Header, len(r.Header))
+	for name, values := range r.Header {
+		key := http.CanonicalHeaderKey(name)
+		header[key] = append(header[key], values...)
+	}
+	body := r.Body
+	if len(body) > MaxBodyBytes {
+		body = body[:MaxBodyBytes]
+	}
+	return &FetchResult{StatusCode: r.StatusCode, Header: header, Body: body}
+}
 
 func do(client *http.Client, req *http.Request) (*FetchResult, error) {
 	harnessx.AddRequests(req.Context(), 1)

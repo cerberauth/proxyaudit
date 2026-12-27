@@ -4,6 +4,7 @@ description: "Injects a benign arithmetic expression (e.g. {{7919*8039}}) in sev
 tags:
   - template-injection
   - ssti
+  - scope:resource
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["header-template-injection"]

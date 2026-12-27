@@ -23,7 +23,7 @@ type HostResult struct {
 // address — only the Host header line changes). An empty host leaves the
 // request unmodified, for use as a same-request baseline.
 func FetchWithHost(ctx context.Context, sctx *scanctx.ScanContext, url, host string) (*HostResult, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	req, err := sctx.Request(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}

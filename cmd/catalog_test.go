@@ -16,3 +16,12 @@ func TestCatalogCmd(t *testing.T) {
 	require.NoError(t, cmd.Execute())
 	assert.Contains(t, out.String(), `"findings"`)
 }
+
+func TestCatalogCmd_ShowAcceptsShortCheckID(t *testing.T) {
+	cmd := newCatalogCmd()
+	var out bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetArgs([]string{"show", "headers.csp", "--json"})
+	require.NoError(t, cmd.Execute())
+	assert.Contains(t, out.String(), "proxy.headers.csp")
+}

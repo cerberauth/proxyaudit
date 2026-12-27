@@ -3,6 +3,7 @@ name: "IP-Based Access Control Bypassed via Spoofed Client-IP Header"
 description: "Probes a fixed list of common internal/admin paths and compares the response with and without a spoofed loopback client-IP header (X-Forwarded-For / X-Real-IP), testing whether an IP-based access control can be bypassed by a client-supplied header."
 tags:
   - headertrust
+  - scope:resource
 findings: ["ip-access-control-bypass"]
 cost:
   requests: 15

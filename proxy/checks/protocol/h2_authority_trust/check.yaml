@@ -4,6 +4,7 @@ description: "Over a forced HTTP/2 connection, sends a distinctive marker as the
 tags:
   - protocol
   - http2
+  - scope:host
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["http2-authority-trust"]

@@ -22,6 +22,9 @@ var Def = findings.Catalog.MustParseCheckDefYAML("x_forwarded_host", checkYAML)
 
 const headerName = "X-Forwarded-Host"
 
+// Code carried in the Metadata of this check's observations.
+const CodeTrusted = "x_forwarded_host.trusted"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -40,7 +43,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		Title:       "X-Forwarded-Host value trusted in response",
 		Description: "A spoofed " + headerName + " value was reflected back in the response, suggesting the proxy or origin uses this client-supplied header to build absolute URLs (e.g. redirects, canonical links) — a host-header-poisoning risk.",
 		Evidence:    "sent " + headerName + ": " + probebase.SpoofedHostMarker + "; reflected in " + reflectionLocation(result),
-		Metadata:    map[string]string{"header": headerName},
+		Metadata:    map[string]string{probebase.MetadataCode: CodeTrusted, "header": headerName},
 	}}}, nil
 })
 

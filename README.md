@@ -79,7 +79,7 @@ Flags:
       --show-all-findings              show every finding on stdout, not just vulnerable ones
 ```
 
-Exit codes: `0` no findings, `1` findings present, `2` runtime/connection
+Exit codes: `0` no findings (informational observations aside), `1` findings present, `2` runtime/connection
 error — standard for CI usage. See the [GitHub Actions guide](https://www.cerberauth.com/docs/proxyaudit/github-actions/)
 for CI examples.
 
@@ -102,6 +102,7 @@ proxyaudit catalog
 proxyaudit catalog findings --tag tls
 proxyaudit catalog checks --min-cvss 7 --json
 proxyaudit catalog show missing-hsts
+proxyaudit catalog show headers.csp   # the "proxy." prefix is optional
 ```
 
 ## Checks (v0.1)
@@ -143,6 +144,25 @@ for the full list with CWE/OWASP mapping and remediation.
   encoding-based bypass attempts (double URL-encoding, Unicode
   normalization, case variation), and filtering consistency across
   content types and encodings (form, JSON, multipart, plain text, gzip).
+
+## Embedding the checks
+
+Another scanner built on [`harnessx`](https://github.com/cerberauth/harnessx)
+can run proxyaudit's checks in its own engine with `harnessx/embed`. See
+[`examples/foreign_engine`](./examples/foreign_engine/main.go).
+
+- `proxy.ChecksTagged` selects the checks to run once per `host:port`
+  (`scope:host`) or once per resource URL (`scope:resource`).
+- `ScanContext.NewRequest` builds the base request of the probes, so the
+  embedder controls method, body, headers and credentials. The transport and
+  rate limit come from `ScanContext.HTTPClient`. TLS handshakes, request
+  smuggling, SSRF and HTTP/2 probes open their own connections; the factory's
+  credentials are never sent by the SSRF, smuggling or plain-HTTP redirect
+  probes.
+- `ScanContext.Response` reuses a response the embedder already holds instead
+  of fetching the target again.
+- Every observation carries a stable code in `Metadata["code"]`. Titles may
+  change, codes do not.
 
 ## Documentation
 

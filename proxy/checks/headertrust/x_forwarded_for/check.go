@@ -22,6 +22,9 @@ var Def = findings.Catalog.MustParseCheckDefYAML("x_forwarded_for", checkYAML)
 
 const headerName = "X-Forwarded-For"
 
+// Code carried in the Metadata of this check's observations.
+const CodeReflected = "x_forwarded_for.reflected"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -40,7 +43,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		Title:       "X-Forwarded-For value reflected in response",
 		Description: "A spoofed " + headerName + " value was reflected back in the response, suggesting the proxy or an origin it trusts treats this client-supplied header as authoritative rather than appending to or discarding it.",
 		Evidence:    "sent " + headerName + ": " + probebase.SpoofedIPMarker + "; reflected in " + reflectionLocation(result),
-		Metadata:    map[string]string{"header": headerName},
+		Metadata:    map[string]string{probebase.MetadataCode: CodeReflected, "header": headerName},
 	}}}, nil
 })
 

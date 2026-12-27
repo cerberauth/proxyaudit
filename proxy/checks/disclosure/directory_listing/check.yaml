@@ -3,6 +3,7 @@ name: "Directory Listing Enabled"
 description: "Probes common static-asset paths for autoindex-style directory listings."
 tags:
   - disclosure
+  - scope:host
 depends_on: []
 findings: ["directory-listing"]
 cost:

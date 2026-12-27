@@ -5,6 +5,7 @@ tags:
   - tls
   - transport
   - certificate
+  - scope:host
 depends_on:
   - "proxy.probe.tls_info"
 findings: ["tls-certificate-untrusted", "tls-certificate-expired", "tls-certificate-hostname-mismatch"]

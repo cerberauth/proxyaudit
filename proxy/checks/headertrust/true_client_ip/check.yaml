@@ -3,6 +3,7 @@ name: "True-Client-IP Value Reflected"
 description: "Sends a spoofed True-Client-IP value (Akamai-style single-hop header) and tests whether it is reflected back in the response."
 tags:
   - headertrust
+  - scope:resource
 findings: ["client-ip-header-spoofing"]
 cost:
   requests: 2

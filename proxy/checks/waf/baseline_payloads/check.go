@@ -29,6 +29,9 @@ func status(r *probebase.FetchResult) string {
 	return fmt.Sprintf("%d %s", r.StatusCode, http.StatusText(r.StatusCode))
 }
 
+// Code carried in the Metadata of this check's observations.
+const CodePayloadNotBlocked = "waf.payload_not_blocked"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 	param := probebase.WAFParamFor(target.URL)
@@ -72,7 +75,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Title:       label + " payload not blocked",
 			Description: description,
 			Evidence:    "GET ?" + param + "=<payload>: " + strings.Join(passed[category], "; "),
-			Metadata:    map[string]string{"category": category},
+			Metadata:    map[string]string{probebase.MetadataCode: CodePayloadNotBlocked, "category": category},
 		})
 	}
 	return harnessx.Result{Observations: observations}, nil

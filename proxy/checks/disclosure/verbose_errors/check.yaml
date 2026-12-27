@@ -3,6 +3,7 @@ name: "Verbose Error Page Leaks Internal Details"
 description: "Triggers error responses via a nonexistent path and a malformed Range header, and inspects the bodies for stack traces, backend file paths, or internal hostnames."
 tags:
   - disclosure
+  - scope:host
 depends_on: []
 findings: ["verbose-error-pages"]
 cost:

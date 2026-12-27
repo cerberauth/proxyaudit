@@ -41,6 +41,9 @@ func granted(status int) bool {
 	return status >= http.StatusOK && status < http.StatusMultipleChoices
 }
 
+// Code carried in the Metadata of this check's observations.
+const CodeMethodBypass = "access_control.method_bypass"
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -67,7 +70,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 				Title:       "Access control bypassed via HTTP method at " + path,
 				Description: "GET " + path + " was denied (" + http.StatusText(baseline.StatusCode) + "), but " + method + " " + path + " — the identical path, reached with a different verb — succeeded (" + http.StatusText(result.StatusCode) + "). The access control only gates the verb it expects instead of every verb the backend routes to this handler, letting an attacker reach it with a different method.",
 				Evidence:    "GET " + path + " -> " + http.StatusText(baseline.StatusCode) + "; " + method + " " + path + " -> " + http.StatusText(result.StatusCode),
-				Metadata:    map[string]string{"path": path, "method": method},
+				Metadata:    map[string]string{probebase.MetadataCode: CodeMethodBypass, "path": path, "method": method},
 			})
 			break
 		}
