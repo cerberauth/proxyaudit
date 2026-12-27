@@ -176,6 +176,46 @@ jobs:
             vulnerable: false
             scheme: "http"
             relevant_pattern: "Reflected Origin combined with credentialed CORS response|CORS accepts the null origin|CORS preflight allows credentialed requests from an arbitrary origin"
+          - challenge: "cors-weak-origin-validation"
+            vulnerable: true
+            scheme: "http"
+            path: "/cors/wildcard"
+            relevant_pattern: "CORS allows any origin with a wildcard"
+          - challenge: "cors-weak-origin-validation"
+            vulnerable: false
+            scheme: "http"
+            path: "/cors/wildcard"
+            relevant_pattern: "CORS allows any origin with a wildcard"
+          - challenge: "cors-weak-origin-validation"
+            vulnerable: true
+            scheme: "http"
+            path: "/cors/reflection"
+            relevant_pattern: "CORS reflects an arbitrary Origin"
+          - challenge: "cors-weak-origin-validation"
+            vulnerable: false
+            scheme: "http"
+            path: "/cors/reflection"
+            relevant_pattern: "CORS reflects an arbitrary Origin"
+          - challenge: "cors-weak-origin-validation"
+            vulnerable: true
+            scheme: "http"
+            path: "/cors/suffix-match"
+            relevant_pattern: "accepts a suffix match"
+          - challenge: "cors-weak-origin-validation"
+            vulnerable: false
+            scheme: "http"
+            path: "/cors/suffix-match"
+            relevant_pattern: "accepts a suffix match"
+          - challenge: "cors-weak-origin-validation"
+            vulnerable: true
+            scheme: "http"
+            path: "/cors/prefix-match"
+            relevant_pattern: "accepts a prefix match"
+          - challenge: "cors-weak-origin-validation"
+            vulnerable: false
+            scheme: "http"
+            path: "/cors/prefix-match"
+            relevant_pattern: "accepts a prefix match"
           - challenge: "proxy-path-bypass"
             vulnerable: true
             scheme: "http"
