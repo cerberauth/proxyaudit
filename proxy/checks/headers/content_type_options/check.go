@@ -19,19 +19,25 @@ var Def = findings.Catalog.MustParseCheckDefYAML("content_type_options", checkYA
 
 const headerName = "X-Content-Type-Options"
 
+// CodeMissing is carried in the Metadata of this check's observations.
+const CodeMissing = "content_type_options.missing"
+
 var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, store harnessx.ResultStore) (harnessx.Result, error) {
 	fetched, ok := probebase.Fetch(store)
 	if !ok || fetched.Err != nil {
 		return harnessx.Result{Err: probebase.ErrFetchUnavailable}, nil
 	}
 
-	if strings.EqualFold(strings.TrimSpace(fetched.Header.Get(headerName)), "nosniff") {
+	// Browsers read the first of the comma-separated values.
+	value, _, _ := strings.Cut(fetched.Header.Get(headerName), ",")
+	if strings.EqualFold(strings.TrimSpace(value), "nosniff") {
 		return harnessx.Result{}, nil
 	}
 
-	return harnessx.Result{Observations: []harnessx.Observation{{
+	return harnessx.Result{Observations: probebase.WithContentType(fetched.Header, false, harnessx.Observation{
 		Title:       headerName + " header is missing or not set to nosniff",
 		Description: "The response does not set X-Content-Type-Options: nosniff, allowing browsers to MIME-sniff the response into an unintended, potentially executable content type.",
 		Evidence:    headerName + ": " + fetched.Header.Get(headerName),
-	}}}, nil
+		Metadata:    map[string]string{probebase.MetadataCode: CodeMissing},
+	})}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))
