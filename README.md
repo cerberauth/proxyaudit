@@ -23,7 +23,7 @@ orchestration library used by [VulnAPI](https://github.com/cerberauth/vulnapi)
 and [jwtop](https://github.com/cerberauth/jwtop) — part of the
 [CerberAuth](https://cerberauth.com) DAST portfolio.
 
-📖 Documentation: [www.cerberauth.com/docs/security-testing/proxyaudit/](https://www.cerberauth.com/docs/security-testing/proxyaudit/)
+📖 Documentation: [www.cerberauth.com/docs/proxyaudit/](https://www.cerberauth.com/docs/proxyaudit/)
 
 ## Install
 
@@ -123,7 +123,7 @@ proxyaudit catalog show headers.csp   # the "proxy." prefix is optional
 
 ## Checks (v0.1)
 
-See the [checks reference](https://www.cerberauth.com/docs/proxyaudit/checks/)
+See the [checks reference](https://www.cerberauth.com/docs/proxyaudit/vulnerabilities/)
 for the full list with CWE/OWASP mapping and remediation.
 
 - **TLS/Transport**: protocol version, cipher strength/forward secrecy,
