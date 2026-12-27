@@ -1,0 +1,10 @@
+id: "proxy.lint.traefik"
+name: "Traefik Configuration Review"
+description: "Reviews a Traefik static or dynamic configuration against a security baseline: unauthenticated API, forwarded headers trusted from any client, credentialed CORS open to any origin, unverified upstream certificates and deprecated TLS versions."
+tags:
+  - lint
+  - configuration
+findings: ["exposed-management-interface", "client-ip-header-spoofing", "cors-misconfiguration", "upstream-certificate-not-verified", "tls-deprecated-protocol"]
+cost:
+  requests: 0
+  weight: light

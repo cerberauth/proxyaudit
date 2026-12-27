@@ -7,6 +7,7 @@ import (
 
 	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy"
+	"github.com/cerberauth/proxyaudit/proxy/lint"
 )
 
 func newEngine(checks []harnessx.Check, opts ...harnessx.Option) *harnessx.Engine {
@@ -15,6 +16,7 @@ func newEngine(checks []harnessx.Check, opts ...harnessx.Option) *harnessx.Engin
 
 func newCatalogCmd() *cobra.Command {
 	checks, _ := proxy.AllChecks()
+	checks = append(checks, lint.Checks()...)
 	cmd := catalog.NewCommand(catalog.New(name, newEngine(checks), catalog.Findings(findings.Catalog)...))
 	acceptShortIDs(cmd)
 	return cmd
@@ -30,7 +32,7 @@ func acceptShortIDs(catalogCmd *cobra.Command) {
 		run := sub.RunE
 		sub.RunE = func(cmd *cobra.Command, args []string) error {
 			if len(args) > 0 {
-				args[0] = proxy.ResolveCheckID(args[0])
+				args[0] = proxy.ResolveCheckID(args[0], lint.Checks()...)
 			}
 			return run(cmd, args)
 		}

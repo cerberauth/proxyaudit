@@ -86,10 +86,11 @@ func ChecksTagged(tag string) []harnessx.Check {
 }
 
 // ResolveCheckID returns the ID of the check named id, which may omit the
-// "proxy." prefix. An id naming no check is returned unchanged.
-func ResolveCheckID(id string) string {
+// "proxy." prefix. It looks among the scan checks and extra. An id naming no
+// check is returned unchanged.
+func ResolveCheckID(id string, extra ...harnessx.Check) string {
 	checks, _ := AllChecks()
-	for _, c := range checks {
+	for _, c := range append(checks, extra...) {
 		if string(c.ID) == "proxy."+id {
 			return string(c.ID)
 		}

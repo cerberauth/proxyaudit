@@ -1,0 +1,10 @@
+id: "proxy.lint.envoy"
+name: "Envoy Configuration Review"
+description: "Reviews an Envoy bootstrap configuration against a security baseline: client-supplied X-Forwarded-For trust, admin interface reachable off loopback and deprecated TLS versions."
+tags:
+  - lint
+  - configuration
+findings: ["client-ip-header-spoofing", "exposed-management-interface", "tls-deprecated-protocol"]
+cost:
+  requests: 0
+  weight: light

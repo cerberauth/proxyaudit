@@ -1,0 +1,9 @@
+id: "filesystem-root-exposure"
+name: "Web Root Serves a System Directory"
+description: "A web root points at a system or configuration directory, so requests matching no other rule can read its files."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/config-file-exposure/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 8.7
+cwe_id: "CWE-552"
+owasp: "API8:2023"
+tags: ["information-disclosure", "configuration"]

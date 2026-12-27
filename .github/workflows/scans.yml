@@ -422,3 +422,57 @@ jobs:
       - name: Stop Server
         if: ${{ always() }}
         run: docker stop $(docker ps -q --filter ancestor=ghcr.io/cerberauth/api-vulns-challenges/nginx-alias-traversal:latest)
+
+  run-lint:
+    name: Lint - ${{ matrix.config }} (${{ matrix.vulnerable && 'vulnerable' || 'not vulnerable' }})
+    runs-on: ubuntu-latest
+    needs: build
+
+    strategy:
+      fail-fast: false
+      matrix:
+        vulnerable: [true, false]
+        config: ["nginx/%s.conf", "traefik/%s.yml", "envoy/%s.yaml", "caddy/%s.Caddyfile"]
+
+    steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The challenge serves the configuration files over HTTP.
+      - name: Run Server
+        run: docker run -d -p 8080:8080 ghcr.io/cerberauth/api-vulns-challenges/proxy-config-static-analysis:latest
+
+      - name: Download binary
+        uses: actions/download-artifact@v8
+        with:
+          name: proxyaudit
+
+      - name: Prepare binary
+        run: chmod +x proxyaudit
+
+      - name: Install Gixy-Next
+        run: pipx install gixy-next==0.13.1
+
+      - name: proxyaudit lint
+        env:
+          CONFIG: ${{ matrix.config }}
+          VARIANT: ${{ matrix.vulnerable && 'vulnerable' || 'fixed' }}
+        run: |
+          source=${CONFIG/\%s/$VARIANT}
+          file=$(basename "$source")
+          curl -sSf --retry 5 --retry-all-errors -o "$file" "http://localhost:8080/$source"
+          status=0
+          ./proxyaudit lint "$file" --format json > lint-report.json || status=$?
+          cat lint-report.json
+
+          # 0: no findings, 1: findings, 2: the file could not be linted.
+          expected=${{ matrix.vulnerable && '1' || '0' }}
+          if [ "$status" -ne "$expected" ]; then
+            echo "::error::lint of $source exited with $status, expected $expected"
+            exit 1
+          fi
+

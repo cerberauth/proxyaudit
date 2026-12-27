@@ -18,10 +18,12 @@ func TestCatalogCmd(t *testing.T) {
 }
 
 func TestCatalogCmd_ShowAcceptsShortCheckID(t *testing.T) {
-	cmd := newCatalogCmd()
-	var out bytes.Buffer
-	cmd.SetOut(&out)
-	cmd.SetArgs([]string{"show", "headers.csp", "--json"})
-	require.NoError(t, cmd.Execute())
-	assert.Contains(t, out.String(), "proxy.headers.csp")
+	for _, id := range []string{"headers.csp", "lint.nginx"} {
+		cmd := newCatalogCmd()
+		var out bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetArgs([]string{"show", id, "--json"})
+		require.NoError(t, cmd.Execute())
+		assert.Contains(t, out.String(), "proxy."+id)
+	}
 }

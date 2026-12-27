@@ -1,0 +1,9 @@
+id: "untrusted-dns-resolver"
+name: "Upstream Names Resolved by a Public DNS Server"
+description: "The proxy resolves upstream names through a public DNS server, whose spoofed or poisoned answers redirect proxied requests."
+link: "https://cwe.mitre.org/data/definitions/350.html"
+cvss_vector: "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.3
+cwe_id: "CWE-350"
+owasp: "API8:2023"
+tags: ["configuration"]
