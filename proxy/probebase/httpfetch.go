@@ -72,6 +72,7 @@ var HTTPFetchCheck = checkdef.NewCheck(
 )
 
 func do(client *http.Client, req *http.Request) (*FetchResult, error) {
+	harnessx.AddRequests(req.Context(), 1)
 	resp, err := client.Do(req)
 	if err != nil {
 		return &FetchResult{Err: err}, nil

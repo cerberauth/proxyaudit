@@ -7,13 +7,14 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 )
 
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("csp", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("csp", checkYAML)
 
 const headerName = "Content-Security-Policy"
 

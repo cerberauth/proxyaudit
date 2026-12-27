@@ -1,0 +1,9 @@
+id: "ssrf-internal-access"
+name: "SSRF Reaches Internal Hosts via the Proxy"
+description: "Forwarding through the proxy reaches loopback, link-local cloud metadata endpoints and private network ranges."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-918-server-side-request-forgery/ssrf-internal-access/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:H/SI:L/SA:N"
+cvss_score: 9.9
+cwe_id: "CWE-918"
+owasp: "API7:2023"
+tags: ["ssrf"]

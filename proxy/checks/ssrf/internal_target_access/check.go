@@ -25,6 +25,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/checks/ssrf/ssrfprobe"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
@@ -33,7 +34,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("internal_target_access", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("internal_target_access", checkYAML)
 
 // unresolvableHost establishes the proxy's "can't forward" baseline: a
 // .invalid name (RFC 6761) never resolves, so a forwarding proxy fails it.

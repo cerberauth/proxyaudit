@@ -1,0 +1,9 @@
+id: "waf-encoding-bypass"
+name: "WAF Bypassed via Payload Encoding"
+description: "A payload the WAF blocks in plain form gets through when it is case-varied, double URL-encoded or written with Unicode fullwidth characters."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/waf-encoding-bypass/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-693"
+owasp: "API8:2023"
+tags: ["waf", "access-control"]

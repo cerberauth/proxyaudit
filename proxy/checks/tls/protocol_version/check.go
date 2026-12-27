@@ -11,6 +11,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -18,7 +19,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("protocol_version", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("protocol_version", checkYAML)
 
 // deprecatedVersions are probed individually (via MaxVersion) since a
 // server negotiating a modern default doesn't reveal what older versions

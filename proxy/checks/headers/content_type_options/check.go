@@ -8,13 +8,14 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 )
 
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("content_type_options", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("content_type_options", checkYAML)
 
 const headerName = "X-Content-Type-Options"
 

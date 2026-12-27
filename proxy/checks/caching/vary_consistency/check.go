@@ -5,10 +5,10 @@ package varyconsistency
 import (
 	_ "embed"
 
-	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 )
 
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("vary_consistency", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("vary_consistency", checkYAML)

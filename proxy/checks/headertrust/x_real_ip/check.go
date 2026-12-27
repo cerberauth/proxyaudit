@@ -8,6 +8,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -15,7 +16,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("x_real_ip", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("x_real_ip", checkYAML)
 
 const headerName = "X-Real-IP"
 

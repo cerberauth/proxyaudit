@@ -5,10 +5,10 @@ package authenticatedcaching
 import (
 	_ "embed"
 
-	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 )
 
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("authenticated_caching", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("authenticated_caching", checkYAML)

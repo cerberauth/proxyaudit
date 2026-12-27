@@ -1,0 +1,9 @@
+id: "x-forwarded-host-trust"
+name: "X-Forwarded-Host Value Trusted"
+description: "The application builds absolute URLs from a client-supplied X-Forwarded-Host header."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-345-insufficient-verification-of-data-authenticity/x-forwarded-host-trust/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-350"
+owasp: "API8:2023"
+tags: ["header-trust"]

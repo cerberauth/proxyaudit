@@ -9,6 +9,8 @@ import (
 	"io"
 	"net"
 	"time"
+
+	"github.com/cerberauth/harnessx"
 )
 
 const (
@@ -146,6 +148,7 @@ func hostnameOf(host string) string {
 
 func dialRaw(ctx context.Context, host string) (net.Conn, error) {
 	dialer := &net.Dialer{Timeout: DialTimeout}
+	harnessx.AddRequests(ctx, 1)
 	conn, err := dialer.DialContext(ctx, "tcp", host)
 	if err != nil {
 		return nil, err

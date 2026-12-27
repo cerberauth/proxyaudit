@@ -1,0 +1,9 @@
+id: "waf-content-type-inconsistency"
+name: "Inconsistent WAF Filtering Across Content Types"
+description: "The WAF blocks a payload in the query string but lets it through in other content types or encodings such as JSON, multipart or gzip."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/waf-content-type-inconsistency/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-693"
+owasp: "API8:2023"
+tags: ["waf", "input-validation"]

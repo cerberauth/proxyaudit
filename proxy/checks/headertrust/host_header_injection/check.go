@@ -13,6 +13,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -20,7 +21,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("host_header_injection", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("host_header_injection", checkYAML)
 
 // candidatePaths are the root plus common password-reset endpoint
 // conventions most likely to build an absolute URL (e.g. a reset link)

@@ -1,0 +1,9 @@
+id: "oversized-request-headers"
+name: "Oversized Request Headers Accepted Without a Limit"
+description: "The proxy accepts very large request headers instead of rejecting them with 431, 400 or 413."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-400-uncontrolled-resource-consumption/oversized-request-headers/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-770"
+owasp: "API4:2023"
+tags: ["rate-limiting"]

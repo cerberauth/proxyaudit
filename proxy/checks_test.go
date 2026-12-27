@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy"
 )
 
@@ -18,8 +19,7 @@ func TestAllChecks_RegistersWithoutError(t *testing.T) {
 	assert.NotNil(t, engine)
 
 	// Every check with descriptive metadata (everything but the two shared
-	// probes) must have a matching CheckDef, so proxyaudit's reporting
-	// layer has CVSS/CWE/OWASP for it.
+	// probes) must have a matching CheckDef.
 	for _, c := range checks {
 		if c.Internal {
 			continue
@@ -29,10 +29,18 @@ func TestAllChecks_RegistersWithoutError(t *testing.T) {
 	}
 }
 
-func TestAllChecks_CVSSScoresMatchVectors(t *testing.T) {
-	_, defs := proxy.AllChecks()
-	require.NotEmpty(t, defs)
-	for id, def := range defs {
-		assert.NoError(t, def.ValidateCVSS(), id)
+func TestFindings_CatalogIsValid(t *testing.T) {
+	require.NoError(t, findings.Catalog.Validate())
+	for _, def := range findings.Catalog.All() {
+		assert.NoError(t, def.ValidateCVSS(), def.ID)
+	}
+}
+
+func TestAllChecks_EveryCheckReportsAFinding(t *testing.T) {
+	checks, _ := proxy.AllChecks()
+	for _, c := range checks {
+		if !c.Internal {
+			assert.NotEmpty(t, c.Findings, c.ID)
+		}
 	}
 }

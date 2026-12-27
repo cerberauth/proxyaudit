@@ -12,6 +12,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -19,7 +20,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("verbose_errors", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("verbose_errors", checkYAML)
 
 // nonexistentPath is a distinctive, deterministic path unlikely to exist on
 // a real deployment, used to trigger the target's default not-found/error
@@ -92,6 +93,7 @@ func probeMalformedRange(ctx context.Context, sctx *scanctx.ScanContext, baseURL
 	}
 	req.Header.Set("Range", "bytes=abc-xyz")
 
+	harnessx.AddRequests(ctx, 1)
 	resp, err := sctx.HTTPClient.Do(req)
 	if err != nil {
 		return nil, err

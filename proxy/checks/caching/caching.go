@@ -116,13 +116,11 @@ func Checks() []harnessx.Check {
 }
 
 func applyDef(c *harnessx.Check, def checkdef.CheckDef) {
-	c.Name = def.Name
-	c.Description = def.Description
-	c.Link = def.Link
-	c.Tags = def.Tags
-	c.CVSSVector = def.CVSSVector
-	c.CVSSScore = def.CVSSScore
-	c.CWEID = def.CWEID
-	c.CAPECID = def.CAPECID
-	c.OWASP = def.OWASP
+	built := checkdef.NewCheck(def, nil)
+	c.Name = built.Name
+	c.Description = built.Description
+	c.Tags = built.Tags
+	c.Findings = built.Findings
+	c.Cost = built.Cost
+	c.Intrusive = built.Intrusive
 }

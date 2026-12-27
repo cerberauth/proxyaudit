@@ -8,6 +8,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
 
@@ -39,6 +40,7 @@ func Get(ctx context.Context, sctx *scanctx.ScanContext, url string, headers map
 			return http.ErrUseLastResponse
 		},
 	}
+	harnessx.AddRequests(ctx, 1)
 	resp, err := client.Do(req)
 	if err != nil {
 		return 0, err

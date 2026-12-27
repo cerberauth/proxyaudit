@@ -1,0 +1,9 @@
+id: "config-file-exposure"
+name: "Config or Secrets File Exposed"
+description: "Configuration or secrets files such as .env, nginx.conf, docker-compose.yml or .git/config served from the web root."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/config-file-exposure/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 8.7
+cwe_id: "CWE-538"
+owasp: "API9:2023"
+tags: ["information-disclosure"]

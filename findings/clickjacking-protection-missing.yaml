@@ -1,0 +1,9 @@
+id: "clickjacking-protection-missing"
+name: "Clickjacking Protection Missing"
+description: "The response sets neither X-Frame-Options nor a CSP frame-ancestors directive, so any site can embed it in a frame."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/clickjacking-protection-missing/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 5.1
+cwe_id: "CWE-1021"
+owasp: "API8:2023"
+tags: ["security-headers"]

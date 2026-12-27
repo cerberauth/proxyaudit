@@ -1,0 +1,9 @@
+id: "path-normalization-access-control-bypass"
+name: "Access Control Bypass via Path Normalization"
+description: "Access control that matches the raw request path can be bypassed with a variant of the path (case, duplicate slashes, encoded traversal, null byte, matrix parameter) that the backend resolves to the same handler."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-284-improper-access-control/path-normalization-access-control-bypass/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 8.8
+cwe_id: "CWE-284"
+owasp: "API5:2023"
+tags: ["access-control"]

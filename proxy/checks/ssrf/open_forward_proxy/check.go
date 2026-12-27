@@ -23,6 +23,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/checks/ssrf/ssrfprobe"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
@@ -31,7 +32,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("open_forward_proxy", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("open_forward_proxy", checkYAML)
 
 // externalHost is IANA's reserved example domain; fetching it is harmless,
 // and its page body carries markers no backend would emit by coincidence.

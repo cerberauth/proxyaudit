@@ -10,6 +10,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -17,7 +18,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("x_forwarded_host", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("x_forwarded_host", checkYAML)
 
 const headerName = "X-Forwarded-Host"
 

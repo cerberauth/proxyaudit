@@ -1,0 +1,9 @@
+id: "client-ip-header-spoofing"
+name: "Client-IP Header Trusted"
+description: "The proxy or backend trusts a client-supplied X-Forwarded-For, X-Real-IP or True-Client-IP header instead of the real connection peer."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-345-insufficient-verification-of-data-authenticity/client-ip-header-spoofing/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-348"
+owasp: "API8:2023"
+tags: ["header-trust"]

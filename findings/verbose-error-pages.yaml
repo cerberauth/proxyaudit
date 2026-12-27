@@ -1,0 +1,9 @@
+id: "verbose-error-pages"
+name: "Verbose Error Page Leaks Internal Details"
+description: "Error pages from the proxy or its backends that disclose stack traces, backend file paths or internal hostnames."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/verbose-error-pages/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:L/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-209"
+owasp: "API9:2023"
+tags: ["information-disclosure"]

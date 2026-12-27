@@ -1,0 +1,9 @@
+id: "exposed-management-interface"
+name: "Exposed Proxy Management or Admin Interface"
+description: "A reverse proxy or gateway status, metrics or administration interface reachable on the public listener without authentication."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-284-improper-access-control/exposed-management-interface/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 8.8
+cwe_id: "CWE-284"
+owasp: "API9:2023"
+tags: ["information-disclosure"]

@@ -22,6 +22,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/proxyaudit/findings"
 	"github.com/cerberauth/proxyaudit/proxy/checks/ratelimit/rlprobe"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
@@ -30,7 +31,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = checkdef.MustParseCheckDefYAML("spoofed_ip_bypass", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("spoofed_ip_bypass", checkYAML)
 
 // spoofHeaders are the client-IP headers a misconfigured proxy may use as
 // the rate-limit key instead of the transport peer address.

@@ -1,0 +1,9 @@
+id: "tls-deprecated-protocol"
+name: "Deprecated TLS Protocol Version Accepted"
+description: "The server still accepts SSL 3.0, TLS 1.0 or TLS 1.1, whose known weaknesses let an attacker downgrade or decrypt sessions."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls-deprecated-protocol/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-326"
+owasp: "API8:2023"
+tags: ["tls"]

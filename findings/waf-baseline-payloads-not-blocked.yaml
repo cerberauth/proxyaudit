@@ -1,0 +1,9 @@
+id: "waf-baseline-payloads-not-blocked"
+name: "Baseline Attack Payloads Not Blocked"
+description: "No WAF or filtering layer blocks textbook SQL injection, cross-site scripting and path traversal payloads."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/waf-baseline-payloads-not-blocked/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-693"
+owasp: "API8:2023"
+tags: ["waf"]
