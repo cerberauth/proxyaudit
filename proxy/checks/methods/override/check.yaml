@@ -1,0 +1,10 @@
+id: "proxy.methods.override"
+name: "HTTP Method Override Accepted"
+description: "Sends a request on a method the resource answers differently, asking through an override header or the _method query parameter for the resource's own method, and checks whether the response becomes the resource's, with and without credentials."
+tags:
+  - methods
+  - scope:resource
+findings: ["http-method-override-accepted", "http-method-override-auth-bypass"]
+cost:
+  requests: 13
+  weight: medium

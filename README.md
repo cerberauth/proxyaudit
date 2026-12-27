@@ -66,7 +66,7 @@ proxyaudit scan https://proxy.example.com
 
 ```
 Flags:
-      --aggressive                     Enable Agg-tier checks that plant content in a shared cache (cache poisoning, cache deception)
+      --aggressive                     Enable Agg-tier checks that plant content in a shared cache (cache poisoning, cache deception) or change state
       --engine string                  Hint the fronting proxy engine: nginx, traefik, envoy, caddy, or haproxy (optional, overrides auto-detection)
       --format string                  terminal display format (default "terminal")
       --no-color                       disable ANSI colors in terminal output
@@ -151,6 +151,12 @@ for the full list with CWE/OWASP mapping and remediation.
   unexpected HTTP method reaching the same protected path; nginx
   off-by-slash alias traversal (a `location` without a trailing slash
   paired with an `alias` directive).
+- **HTTP Method Hygiene**: `TRACE`/`TRACK` echoing the request, and method
+  override headers (`X-HTTP-Method-Override`, `X-HTTP-Method`,
+  `X-Method-Override`) or the `_method` parameter being honored, including
+  whether an override skips authentication (embedded use, with credentials).
+  Overrides are sent on `OPTIONS`; `--aggressive` also sends them on `POST`,
+  which many frameworks require.
 - **Caching Behavior & Web Cache Deception**: authenticated responses
   marked cacheable without an RFC 9111 §3.5 opt-in, undeclared cache-key
   inputs (`Vary` inconsistency), cache poisoning via an unkeyed header

@@ -37,6 +37,8 @@ import (
 	xforwardedfor "github.com/cerberauth/proxyaudit/proxy/checks/headertrust/x_forwarded_for"
 	xforwardedhost "github.com/cerberauth/proxyaudit/proxy/checks/headertrust/x_forwarded_host"
 	xrealip "github.com/cerberauth/proxyaudit/proxy/checks/headertrust/x_real_ip"
+	methodoverride "github.com/cerberauth/proxyaudit/proxy/checks/methods/override"
+	methodtrace "github.com/cerberauth/proxyaudit/proxy/checks/methods/trace"
 	h2authoritytrust "github.com/cerberauth/proxyaudit/proxy/checks/protocol/h2_authority_trust"
 	missingthrottling "github.com/cerberauth/proxyaudit/proxy/checks/ratelimit/missing_throttling"
 	oversizedheader "github.com/cerberauth/proxyaudit/proxy/checks/ratelimit/oversized_header"
@@ -147,6 +149,10 @@ func AllChecks() ([]harnessx.Check, map[harnessx.CheckID]checkdef.CheckDef) {
 		methodbypass.Check,
 		nginxaliastraversal.Check,
 
+		// HTTP Method Hygiene.
+		methodtrace.Check,
+		methodoverride.Check,
+
 		// WAF / Filtering Behavior Validation.
 		baselinepayloads.Check,
 		encodingbypass.Check,
@@ -209,6 +215,9 @@ func AllChecks() ([]harnessx.Check, map[harnessx.CheckID]checkdef.CheckDef) {
 		pathbypass.Check.ID:          pathbypass.Def,
 		methodbypass.Check.ID:        methodbypass.Def,
 		nginxaliastraversal.Check.ID: nginxaliastraversal.Def,
+
+		methodtrace.Check.ID:    methodtrace.Def,
+		methodoverride.Check.ID: methodoverride.Def,
 
 		baselinepayloads.Check.ID:       baselinepayloads.Def,
 		encodingbypass.Check.ID:         encodingbypass.Def,
