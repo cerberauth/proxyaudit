@@ -1,0 +1,9 @@
+id: "cors-origin-reflection"
+name: "CORS Grants Untrusted Origins Without Credentials"
+description: "The response grants cross-origin read access to origins it should not trust, without credentials, so any such site can read what the endpoint returns to an anonymous request from the victim's network."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/cors-misconfiguration/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 5.3
+cwe_id: "CWE-942"
+owasp: "API8:2023"
+tags: ["cors"]

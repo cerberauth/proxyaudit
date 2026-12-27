@@ -1,0 +1,9 @@
+id: "cors-wildcard-origin"
+name: "CORS Allows Any Origin"
+description: "The response sets Access-Control-Allow-Origin: *, so any site can read it from a visitor's browser. This is expected for public resources only."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/cors-misconfiguration/"
+cvss_vector: "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 2.3
+cwe_id: "CWE-942"
+owasp: "API8:2023"
+tags: ["cors"]

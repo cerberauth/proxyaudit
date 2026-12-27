@@ -96,6 +96,16 @@ shared cache to confirm cache poisoning/deception, and are skipped unless
 `--aggressive` is set. Use only against systems you own or have explicit
 written permission to test.
 
+### CORS probes
+
+`proxyaudit` reports an arbitrary origin reflected or a wildcard, with and
+without credentials, an accepted `null` origin, allow-lists matching on a
+suffix or a prefix, and preflights cached too long. It sends at most 5 requests
+per URL: an arbitrary origin, `null`, `evil-<host>`, `<host>.evil.example` and
+one preflight. A target without a path is probed on `/`, `/api`,
+`/api/account`, `/api/user` and `/me` (25 requests), any other URL on itself
+only.
+
 ### Offline catalog
 
 Browse the checks `scan` runs and the findings they report (severity, CVSS 4.0
