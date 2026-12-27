@@ -1,0 +1,5 @@
+panic: runtime error: index out of range [3] with length 0
+
+goroutine 34 [running]:
+main.handler(0x7f2c, 0xc000123)
+	/build/main.go:27 +0x1d

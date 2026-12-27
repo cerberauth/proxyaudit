@@ -1,11 +1,11 @@
 id: "proxy.disclosure.directory_listing"
 name: "Directory Listing Enabled"
-description: "Probes common static-asset paths for autoindex-style directory listings."
+description: "Probes common static-asset paths, the base path and its parents for autoindex-style directory listings."
 tags:
   - disclosure
   - scope:host
 depends_on: []
 findings: ["directory-listing"]
 cost:
-  requests: 6
+  requests: 24
   weight: medium

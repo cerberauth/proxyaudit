@@ -6,6 +6,7 @@ import (
 	"context"
 	_ "embed"
 	"regexp"
+	"strings"
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
@@ -23,6 +24,17 @@ var Def = findings.Catalog.MustParseCheckDefYAML("server_banner", checkYAML)
 // a version disclosure, which is easier to match against known CVEs.
 var versionPattern = regexp.MustCompile(`\d+\.\d+`)
 
+// Codes carried in the Metadata of this check's observations.
+const (
+	CodeVersionDisclosed    = "banner.version_disclosed"
+	CodeTechnologyDisclosed = "banner.technology_disclosed"
+)
+
+var banners = []struct{ header, title, description string }{
+	{"Server", "Server header discloses software name", "The Server response header identifies the fronting software"},
+	{"X-Powered-By", "X-Powered-By header discloses backend technology", "The X-Powered-By response header identifies the backend technology"},
+}
+
 var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, store harnessx.ResultStore) (harnessx.Result, error) {
 	fetched, ok := probebase.Fetch(store)
 	if !ok || fetched.Err != nil {
@@ -30,33 +42,22 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, st
 	}
 
 	var observations []harnessx.Observation
-
-	if server := fetched.Header.Get("Server"); server != "" {
-		title := "Server header discloses software name"
-		if versionPattern.MatchString(server) {
-			title = "Server header discloses software name and version"
+	for _, banner := range banners {
+		value := strings.Join(fetched.Header.Values(banner.header), ", ")
+		if value == "" {
+			continue
+		}
+		code, title, description := CodeTechnologyDisclosed, banner.title, banner.description
+		if versionPattern.MatchString(value) {
+			code, title, description = CodeVersionDisclosed, title+" and version", description+" and its version"
 		}
 		observations = append(observations, harnessx.Observation{
 			Title:       title,
-			Description: "The Server response header identifies the fronting software" + versionNote(server) + ", helping an attacker target known vulnerabilities.",
-			Evidence:    "Server: " + server,
-		})
-	}
-
-	if poweredBy := fetched.Header.Get("X-Powered-By"); poweredBy != "" {
-		observations = append(observations, harnessx.Observation{
-			Title:       "X-Powered-By header discloses backend technology",
-			Description: "The X-Powered-By response header identifies the backend technology, helping an attacker target known vulnerabilities.",
-			Evidence:    "X-Powered-By: " + poweredBy,
+			Description: description + ", helping an attacker target known vulnerabilities.",
+			Evidence:    banner.header + ": " + value,
+			Metadata:    map[string]string{probebase.MetadataCode: code, "header": banner.header},
 		})
 	}
 
 	return harnessx.Result{Observations: observations}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))
-
-func versionNote(server string) string {
-	if versionPattern.MatchString(server) {
-		return " and its version"
-	}
-	return ""
-}

@@ -144,6 +144,66 @@ jobs:
             vulnerable: false
             scheme: "http"
             relevant_pattern: "Directory listing"
+          - challenge: "exposed-files-base-path"
+            vulnerable: true
+            scheme: "http"
+            path: "/api/v1"
+            relevant_pattern: "Environment file"
+          - challenge: "exposed-files-base-path"
+            vulnerable: false
+            scheme: "http"
+            path: "/api/v1"
+            relevant_pattern: "Environment file"
+          - challenge: "exposed-files-base-path"
+            vulnerable: true
+            scheme: "http"
+            path: "/api/v1"
+            relevant_pattern: "Backup file config.php.bak"
+          - challenge: "exposed-files-base-path"
+            vulnerable: false
+            scheme: "http"
+            path: "/api/v1"
+            relevant_pattern: "Backup file config.php.bak"
+          - challenge: "exposed-files-base-path"
+            vulnerable: true
+            scheme: "http"
+            path: "/api/v1"
+            relevant_pattern: "actuator environment"
+          - challenge: "exposed-files-base-path"
+            vulnerable: false
+            scheme: "http"
+            path: "/api/v1"
+            relevant_pattern: "actuator environment"
+          - challenge: "exposed-files-base-path"
+            vulnerable: true
+            scheme: "http"
+            path: "/api/v1"
+            relevant_pattern: "Directory listing enabled at /api/v1/uploads"
+          - challenge: "exposed-files-base-path"
+            vulnerable: false
+            scheme: "http"
+            path: "/api/v1"
+            relevant_pattern: "Directory listing enabled at /api/v1/uploads"
+          - challenge: "verbose-errors-version-disclosure"
+            vulnerable: true
+            scheme: "http"
+            path: "/users/abc"
+            relevant_pattern: "discloses a stack trace"
+          - challenge: "verbose-errors-version-disclosure"
+            vulnerable: false
+            scheme: "http"
+            path: "/users/abc"
+            relevant_pattern: "discloses a stack trace"
+          - challenge: "verbose-errors-version-disclosure"
+            vulnerable: true
+            scheme: "http"
+            path: "/users/abc"
+            relevant_pattern: "software name and version"
+          - challenge: "verbose-errors-version-disclosure"
+            vulnerable: false
+            scheme: "http"
+            path: "/users/abc"
+            relevant_pattern: "software name and version"
           - challenge: "proxy-tls-misconfiguration"
             vulnerable: true
             scheme: "https"

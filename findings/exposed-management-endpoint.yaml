@@ -1,0 +1,9 @@
+id: "exposed-management-endpoint"
+name: "Exposed Management Endpoint"
+description: "An application management endpoint listing what the application exposes is reachable without authentication."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-284-improper-access-control/exposed-management-interface/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.9
+cwe_id: "CWE-284"
+owasp: "API9:2023"
+tags: ["information-disclosure"]
