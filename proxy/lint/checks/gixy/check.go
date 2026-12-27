@@ -63,11 +63,11 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		return harnessx.Result{Err: err}, nil
 	}
 
-	// A finding the built-in review already reports isn't repeated.
-	reported := map[harnessx.FindingID]bool{}
+	// What the built-in review already reports at a line isn't repeated.
+	reported := map[string]bool{}
 	if native, ok := store.Get(nginx.Check.ID); ok {
 		for _, o := range native.Observations {
-			reported[o.FindingID] = true
+			reported[location(o.FindingID, o.Metadata["file"], o.Metadata["line"])] = true
 		}
 	}
 
@@ -77,7 +77,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		if !specific {
 			finding = "nginx-configuration-weakness"
 		}
-		if specific && reported[finding] {
+		if specific && reported[location(finding, i.File, strconv.Itoa(i.Line))] {
 			continue
 		}
 		observations = append(observations, observation(i, finding))
@@ -93,6 +93,15 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	}
 	return ""
 })))
+
+// location identifies a finding at a line. Gixy names files by their absolute
+// path, the built-in review by the path it was given.
+func location(finding harnessx.FindingID, file, line string) string {
+	if absolute, err := filepath.Abs(file); err == nil {
+		file = absolute
+	}
+	return string(finding) + " " + file + ":" + line
+}
 
 func run(ctx context.Context, executable, path string) ([]issue, error) {
 	// An absolute path can't be mistaken for an option.

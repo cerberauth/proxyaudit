@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"testing"
 
 	"github.com/cerberauth/harnessx"
@@ -31,7 +32,7 @@ func fakeGixy(t *testing.T, report string, code string) string {
 func run(t *testing.T, executable string) harnessx.ScanSummary {
 	t.Helper()
 	config := &lintctx.Config{Path: "nginx.conf", Type: lintctx.TypeNginx, Gixy: executable, Directives: []*lintctx.Directive{
-		{Name: "resolver", Args: []string{"8.8.8.8"}},
+		{Name: "resolver", Args: []string{"8.8.8.8"}, File: "nginx.conf", Line: 1},
 	}}
 	summary, err := harnessx.New(harnessx.WithChecks(nginx.Check, gixy.Check)).Run(context.Background(), lintctx.NewTarget(config))
 	require.NoError(t, err)
@@ -39,8 +40,11 @@ func run(t *testing.T, executable string) harnessx.ScanSummary {
 }
 
 func TestCheck(t *testing.T) {
+	absolute, err := filepath.Abs("nginx.conf")
+	require.NoError(t, err)
 	report := `[
-		{"plugin": "resolver_external", "severity": "MEDIUM", "summary": "Resolver.", "line": 1},
+		{"plugin": "resolver_external", "severity": "MEDIUM", "summary": "Resolver.", "file": ` + strconv.Quote(absolute) + `, "line": 1},
+		{"plugin": "resolver_external", "severity": "MEDIUM", "summary": "Other resolver.", "file": ` + strconv.Quote(absolute) + `, "line": 9},
 		{"plugin": "ssrf", "severity": "HIGH", "summary": "SSRF.", "reason": "variable host", "file": "nginx.conf", "line": 4},
 		{"plugin": "version_disclosure", "severity": "LOW", "summary": "Version."}
 	]`
@@ -50,10 +54,10 @@ func TestCheck(t *testing.T) {
 	for _, o := range summary.Observations {
 		titles = append(titles, o.Title)
 	}
-	// The resolver is already reported by the built-in review.
-	assert.Equal(t, []string{"Public DNS resolver 8.8.8.8", "Gixy ssrf: SSRF. (line 4)", "Gixy version_disclosure: Version."}, titles)
+	// The resolver of line 1 is already reported by the built-in review.
+	assert.Equal(t, []string{"Public DNS resolver 8.8.8.8", "Gixy resolver_external: Other resolver. (line 9)", "Gixy ssrf: SSRF. (line 4)", "Gixy version_disclosure: Version."}, titles)
 	assert.False(t, summary.Observations[1].Informational)
-	assert.True(t, summary.Observations[2].Informational)
+	assert.True(t, summary.Observations[3].Informational)
 }
 
 func TestCheck_Errors(t *testing.T) {

@@ -83,6 +83,8 @@ func TestVariants(t *testing.T) {
 		{"alias with ^~", nginxFile, `server { location ^~ /files { alias "/srv/"; } }`, []string{nginx.CodeAliasTraversal}},
 		{"slashes on both or neither", nginxFile, `server { location /a/ { alias /srv/; } location /b { alias /srv/b; } }`, nil},
 		{"open and closed status pages", nginxFile, `server { location /s { stub_status; } location /t { stub_status; allow 10.0.0.0/8; deny all; } }`, []string{nginx.CodeStatusExposed}},
+		{"status page restricted by its server", nginxFile, `server { allow 127.0.0.1; deny all; location /s { stub_status; } }`, nil},
+		{"status page only allowing addresses", nginxFile, `server { location /s { allow 127.0.0.1; stub_status; } }`, []string{nginx.CodeStatusExposed}},
 		{"variables and private resolver", nginxFile, `server { set $a "${host}x"; resolver 127.0.0.53 [::1]:53 ipv6=off; }`, nil},
 		{"root of an etc subdirectory", nginxFile, `server { root /etc/ssl/; }`, []string{nginx.CodeRootExposure}},
 		{"TOML Traefik", "traefik.toml", "[api]\ninsecure = true\n[serversTransport]\ninsecureSkipVerify = true\n[tls.options.default]\nminVersion = \"VersionTLS10\"\n", []string{traefik.CodeAPIInsecure, traefik.CodeUpstreamUnverified, traefik.CodeDeprecatedTLSVersion}},
