@@ -115,6 +115,7 @@ func DialTLS(ctx context.Context, host string, sctx *scanctx.ScanContext, minVer
 		},
 	}
 
+	harnessx.AddRequests(ctx, 1)
 	conn, err := tlsDialer.DialContext(ctx, "tcp", host)
 	if err != nil {
 		return nil, err

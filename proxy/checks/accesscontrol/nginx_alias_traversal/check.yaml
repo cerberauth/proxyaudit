@@ -8,5 +8,5 @@ depends_on:
   - "proxy.probe.http_fetch"
 findings: ["nginx-alias-traversal"]
 cost:
-  requests: 3
-  weight: light
+  requests: 7
+  weight: medium

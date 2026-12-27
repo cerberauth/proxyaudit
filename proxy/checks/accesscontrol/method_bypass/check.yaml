@@ -5,5 +5,5 @@ tags:
   - accesscontrol
 findings: ["http-method-access-control-bypass"]
 cost:
-  requests: 6
+  requests: 21
   weight: medium

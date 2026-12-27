@@ -5,5 +5,5 @@ tags:
   - headers
 findings: ["cors-misconfiguration"]
 cost:
-  requests: 0
-  weight: light
+  requests: 15
+  weight: medium

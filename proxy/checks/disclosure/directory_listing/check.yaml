@@ -6,5 +6,5 @@ tags:
 depends_on: []
 findings: ["directory-listing"]
 cost:
-  requests: 5
+  requests: 6
   weight: medium

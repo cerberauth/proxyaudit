@@ -93,6 +93,7 @@ func probeMalformedRange(ctx context.Context, sctx *scanctx.ScanContext, baseURL
 	}
 	req.Header.Set("Range", "bytes=abc-xyz")
 
+	harnessx.AddRequests(ctx, 1)
 	resp, err := sctx.HTTPClient.Do(req)
 	if err != nil {
 		return nil, err

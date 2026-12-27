@@ -5,5 +5,5 @@ tags:
   - headertrust
 findings: ["virtual-host-confusion"]
 cost:
-  requests: 2
-  weight: light
+  requests: 6
+  weight: medium

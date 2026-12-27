@@ -53,6 +53,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		},
 	}
 
+	harnessx.AddRequests(ctx, 1)
 	resp, err := client.Do(req)
 	if err != nil {
 		// Plain HTTP not served at all is not itself an HTTPS-redirect

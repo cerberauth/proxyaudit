@@ -5,5 +5,5 @@ tags:
   - headertrust
 findings: ["host-header-injection"]
 cost:
-  requests: 2
+  requests: 4
   weight: light

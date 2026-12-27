@@ -83,6 +83,8 @@ func TestHeaders_BareServer_AllFindings(t *testing.T) {
 	assert.Contains(t, titles, "Server header discloses software name and version")
 	assert.Contains(t, titles, "X-Powered-By header discloses backend technology")
 	assert.Contains(t, titles, "Cookie missing Secure: session")
+	assert.Contains(t, titles, "Cookie missing HttpOnly: session")
+	assert.Contains(t, titles, "Cookie missing SameSite: session")
 }
 
 func TestFrameOptions_CSPFrameAncestors_NoFindings(t *testing.T) {

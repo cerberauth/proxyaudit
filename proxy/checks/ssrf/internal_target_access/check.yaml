@@ -8,6 +8,6 @@ depends_on:
   - "proxy.probe.http_fetch"
 findings: ["ssrf-internal-access"]
 cost:
-  requests: 5
+  requests: 8
   weight: medium
 intrusive: true

@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
 
@@ -67,6 +68,7 @@ func RoundTrip(ctx context.Context, sctx *scanctx.ScanContext, baseURL, requestT
 	dialCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
+	harnessx.AddRequests(ctx, 1)
 	conn, err := (&net.Dialer{}).DialContext(dialCtx, "tcp", addr)
 	if err != nil {
 		return &Response{Err: err}, nil
@@ -107,7 +109,7 @@ func tlsConfig(sctx *scanctx.ScanContext, host string) *tls.Config {
 	if t, ok := sctx.HTTPClient.Transport.(*http.Transport); ok && t.TLSClientConfig != nil {
 		src := t.TLSClientConfig
 		cfg.RootCAs = src.RootCAs
-		cfg.InsecureSkipVerify = src.InsecureSkipVerify
+		cfg.InsecureSkipVerify = src.InsecureSkipVerify //nolint:gosec // mirrors the scan HTTP client setting
 	}
 	if sctx.RootCAs != nil {
 		cfg.RootCAs = sctx.RootCAs

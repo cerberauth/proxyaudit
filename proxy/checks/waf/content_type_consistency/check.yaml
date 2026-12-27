@@ -6,5 +6,5 @@ tags:
   - filtering
 findings: ["waf-content-type-inconsistency"]
 cost:
-  requests: 4
-  weight: light
+  requests: 30
+  weight: heavy

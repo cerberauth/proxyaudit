@@ -5,5 +5,5 @@ tags:
   - accesscontrol
 findings: ["path-normalization-access-control-bypass"]
 cost:
-  requests: 10
+  requests: 27
   weight: medium

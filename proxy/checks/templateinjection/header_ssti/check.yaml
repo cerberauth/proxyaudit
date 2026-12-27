@@ -8,6 +8,6 @@ depends_on:
   - "proxy.probe.http_fetch"
 findings: ["header-template-injection"]
 cost:
-  requests: 5
+  requests: 13
   weight: medium
 intrusive: true

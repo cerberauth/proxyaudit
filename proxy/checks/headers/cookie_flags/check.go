@@ -56,7 +56,7 @@ func missingAttributes(c *http.Cookie) []missingAttribute {
 	if !c.HttpOnly {
 		out = append(out, missingAttribute{"HttpOnly", "cookie-missing-httponly", "The response sets a cookie without the HttpOnly attribute, so scripts running in the page, including injected ones, can read it."})
 	}
-	if c.SameSite == http.SameSiteDefaultMode {
+	if c.SameSite == 0 || c.SameSite == http.SameSiteDefaultMode {
 		out = append(out, missingAttribute{"SameSite", "cookie-weak-samesite", "The response sets a cookie without the SameSite attribute, so browsers may send it with cross-site requests and expose it to cross-site request forgery."})
 	}
 	return out

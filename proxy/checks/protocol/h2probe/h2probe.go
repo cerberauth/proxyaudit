@@ -13,6 +13,7 @@ import (
 	"io"
 	"net/http"
 
+	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -59,6 +60,7 @@ func RoundTrip(ctx context.Context, sctx *scanctx.ScanContext, url, authority, m
 		req.Host = authority // becomes the :authority pseudo-header
 	}
 
+	harnessx.AddRequests(ctx, 1)
 	resp, err := tr.RoundTrip(req)
 	if err != nil {
 		return &Result{Err: err}
@@ -90,7 +92,7 @@ func tlsConfig(sctx *scanctx.ScanContext) *tls.Config {
 	cfg := &tls.Config{MinVersion: tls.VersionTLS12, NextProtos: []string{"h2"}}
 	if t, ok := sctx.HTTPClient.Transport.(*http.Transport); ok && t.TLSClientConfig != nil {
 		cfg.RootCAs = t.TLSClientConfig.RootCAs
-		cfg.InsecureSkipVerify = t.TLSClientConfig.InsecureSkipVerify
+		cfg.InsecureSkipVerify = t.TLSClientConfig.InsecureSkipVerify //nolint:gosec // mirrors the scan HTTP client setting
 		cfg.ServerName = t.TLSClientConfig.ServerName
 	}
 	if sctx.RootCAs != nil {
