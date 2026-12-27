@@ -1,7 +1,7 @@
 id: "http-method-override-accepted"
 name: "HTTP Method Override Accepted"
 description: "A header or query parameter changes the method the server executes, so a proxy or WAF rule that only looks at the method on the request line can be sidestepped."
-link: "https://www.cerberauth.com/docs/vulnapi/vulnerabilities/security-misconfiguration/http-method-allow-override"
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-287-improper-authentication/http-method-allow-override/"
 cvss_vector: "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N"
 cvss_score: 2.3
 cwe_id: "CWE-16"
