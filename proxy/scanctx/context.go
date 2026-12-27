@@ -9,6 +9,7 @@ import (
 	"crypto/x509"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/cerberauth/harnessx"
 )
@@ -61,6 +62,10 @@ type ScanContext struct {
 	// Response, when set, is a response already obtained for the target URL,
 	// used instead of sending the shared fetch.
 	Response *Response
+
+	// HSTSMinMaxAge is the shortest Strict-Transport-Security max-age not
+	// reported as too low. Zero means 180 days.
+	HSTSMinMaxAge time.Duration
 }
 
 // RequestFactory builds the base request of a probe. method and url are what

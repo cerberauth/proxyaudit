@@ -56,6 +56,86 @@ jobs:
             vulnerable: false
             scheme: "http"
             relevant_pattern: "clickjacking|X-Content-Type-Options|Permissions-Policy|Referrer-Policy|Server header discloses|X-Powered-By header discloses"
+          - challenge: "http-weak-security-headers"
+            vulnerable: true
+            scheme: "http"
+            path: "/csp-unsafe-inline.html"
+            relevant_pattern: "Content-Security-Policy allows unsafe-inline"
+          - challenge: "http-weak-security-headers"
+            vulnerable: false
+            scheme: "http"
+            path: "/csp-unsafe-inline.html"
+            relevant_pattern: "Content-Security-Policy allows unsafe-inline"
+          - challenge: "http-weak-security-headers"
+            vulnerable: true
+            scheme: "http"
+            path: "/hsts-short-max-age.json"
+            relevant_pattern: "max-age is too low"
+          - challenge: "http-weak-security-headers"
+            vulnerable: false
+            scheme: "http"
+            path: "/hsts-short-max-age.json"
+            relevant_pattern: "max-age is too low"
+          - challenge: "http-weak-security-headers"
+            vulnerable: true
+            scheme: "http"
+            path: "/permissions-policy-missing.html"
+            relevant_pattern: "Permissions-Policy header is missing"
+          - challenge: "http-weak-security-headers"
+            vulnerable: false
+            scheme: "http"
+            path: "/permissions-policy-missing.html"
+            relevant_pattern: "Permissions-Policy header is missing"
+          - challenge: "http-weak-security-headers"
+            vulnerable: true
+            scheme: "http"
+            path: "/referrer-policy-list.html"
+            relevant_pattern: "Referrer-Policy allows"
+          - challenge: "http-weak-security-headers"
+            vulnerable: false
+            scheme: "http"
+            path: "/referrer-policy-list.html"
+            relevant_pattern: "Referrer-Policy allows"
+          - challenge: "http-misconfigurations"
+            vulnerable: true
+            scheme: "http"
+            path: "/cookies/unsecure"
+            relevant_pattern: "Cookie missing Secure"
+          - challenge: "http-misconfigurations"
+            vulnerable: false
+            scheme: "http"
+            path: "/cookies/unsecure"
+            relevant_pattern: "Cookie missing Secure"
+          - challenge: "http-misconfigurations"
+            vulnerable: true
+            scheme: "http"
+            path: "/cookies/not-httponly"
+            relevant_pattern: "Cookie missing HttpOnly"
+          - challenge: "http-misconfigurations"
+            vulnerable: false
+            scheme: "http"
+            path: "/cookies/not-httponly"
+            relevant_pattern: "Cookie missing HttpOnly"
+          - challenge: "http-misconfigurations"
+            vulnerable: true
+            scheme: "http"
+            path: "/cookies/samesite-none"
+            relevant_pattern: "Cookie sets SameSite=None"
+          - challenge: "http-misconfigurations"
+            vulnerable: false
+            scheme: "http"
+            path: "/cookies/samesite-none"
+            relevant_pattern: "Cookie sets SameSite=None"
+          - challenge: "http-misconfigurations"
+            vulnerable: true
+            scheme: "http"
+            path: "/cookies/no-expiration"
+            relevant_pattern: "Cookie without expiration"
+          - challenge: "http-misconfigurations"
+            vulnerable: false
+            scheme: "http"
+            path: "/cookies/no-expiration"
+            relevant_pattern: "Cookie without expiration"
           - challenge: "proxy-info-disclosure"
             vulnerable: true
             scheme: "http"

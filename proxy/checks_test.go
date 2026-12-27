@@ -127,7 +127,7 @@ func TestHTTPFetch_PrefetchedResponse_SendsNoRequest(t *testing.T) {
 
 	target := scanctx.NewTarget(server.URL, &scanctx.ScanContext{Response: &scanctx.Response{
 		StatusCode: http.StatusOK,
-		Header:     http.Header{"content-security-policy": {"default-src 'self'"}},
+		Header:     http.Header{"content-security-policy": {"default-src 'self'; frame-ancestors 'none'"}},
 	}})
 	engine := harnessx.New(harnessx.WithChecks(probebase.HTTPFetchCheck, csp.Check))
 	summary, err := engine.Run(context.Background(), target)

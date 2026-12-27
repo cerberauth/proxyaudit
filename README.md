@@ -83,6 +83,12 @@ Exit codes: `0` no findings (informational observations aside), `1` findings pre
 error — standard for CI usage. See the [GitHub Actions guide](https://www.cerberauth.com/docs/proxyaudit/github-actions/)
 for CI examples.
 
+CSP, frame protection, Referrer-Policy and Permissions-Policy are only acted on
+by browsers, so their observations are informational when the response is not
+HTML. A missing `frame-ancestors` directive and a cookie without expiration are
+always informational. Informational observations are reported but do not change
+the exit code.
+
 Every check is non-destructive and read-only by default (single or few
 requests, no brute-forcing or state mutation). The two `--aggressive`
 caching checks are the exception — they deliberately plant content in a
@@ -114,8 +120,11 @@ for the full list with CWE/OWASP mapping and remediation.
   certificate chain/expiry/hostname/OCSP stapling, Heartbleed, DROWN, ROBOT,
   HTTP→HTTPS redirect, HSTS.
 - **HTTP Security Headers**: CSP, X-Frame-Options/frame-ancestors,
-  X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Server/
-  X-Powered-By banner disclosure, cookie flags, CORS misconfiguration
+  X-Content-Type-Options, Referrer-Policy, Permissions-Policy (missing and
+  weak values: CSP `unsafe-inline`, referrer policies sending the full URL,
+  short HSTS `max-age`), Server/X-Powered-By banner disclosure, cookie
+  attributes (`Secure`, `HttpOnly`, `SameSite`, `SameSite=None`, expiration),
+  CORS misconfiguration
   (reflected/wildcard origin with credentials, null-origin acceptance,
   preflight correctness/cache duration).
 - **Client-IP & Header Trust Boundary**: X-Forwarded-For, X-Real-IP,

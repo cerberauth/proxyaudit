@@ -1,6 +1,6 @@
 id: "missing-referrer-policy"
-name: "Referrer-Policy Header Missing"
-description: "The response does not set a Referrer-Policy header, so browsers decide how much of the URL to send to other sites."
+name: "Referrer-Policy Header Missing or Unsafe"
+description: "The response does not set a Referrer-Policy header, so browsers decide how much of the URL to send to other sites, or sets one sending the full URL."
 link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/missing-referrer-policy/"
 cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
 cvss_score: 0.0

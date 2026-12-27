@@ -1,0 +1,9 @@
+id: "unsafe-content-security-policy"
+name: "Content-Security-Policy Allows Inline Code"
+description: "The Content-Security-Policy allows inline scripts or styles through 'unsafe-inline', so it does not stop injected markup from running."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/missing-content-security-policy/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 5.1
+cwe_id: "CWE-693"
+owasp: "API8:2023"
+tags: ["security-headers"]

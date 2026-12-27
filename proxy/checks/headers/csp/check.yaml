@@ -6,7 +6,7 @@ tags:
   - scope:resource
 depends_on:
   - "proxy.probe.http_fetch"
-findings: ["missing-content-security-policy"]
+findings: ["missing-content-security-policy", "unsafe-content-security-policy"]
 cost:
   requests: 0
   weight: light

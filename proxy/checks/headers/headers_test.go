@@ -16,7 +16,7 @@ import (
 	contenttypeoptions "github.com/cerberauth/proxyaudit/proxy/checks/headers/content_type_options"
 	cookieflags "github.com/cerberauth/proxyaudit/proxy/checks/headers/cookie_flags"
 	"github.com/cerberauth/proxyaudit/proxy/checks/headers/cors"
-	"github.com/cerberauth/proxyaudit/proxy/checks/headers/csp"
+	cspcheck "github.com/cerberauth/proxyaudit/proxy/checks/headers/csp"
 	frameoptions "github.com/cerberauth/proxyaudit/proxy/checks/headers/frame_options"
 	permissionspolicy "github.com/cerberauth/proxyaudit/proxy/checks/headers/permissions_policy"
 	referrerpolicy "github.com/cerberauth/proxyaudit/proxy/checks/headers/referrer_policy"
@@ -45,13 +45,13 @@ func TestHeaders_HardenedServer_NoFindings(t *testing.T) {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Permissions-Policy", "geolocation=()")
-		http.SetCookie(w, &http.Cookie{Name: "session", Value: "x", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode})
+		http.SetCookie(w, &http.Cookie{Name: "session", Value: "x", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode, MaxAge: 3600})
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer srv.Close()
 
 	obs := runEngine(t, srv,
-		csp.Check, frameoptions.Check, contenttypeoptions.Check,
+		cspcheck.Check, frameoptions.Check, contenttypeoptions.Check,
 		referrerpolicy.Check, permissionspolicy.Check, serverbanner.Check, cookieflags.Check,
 	)
 	assert.Empty(t, obs)
@@ -67,7 +67,7 @@ func TestHeaders_BareServer_AllFindings(t *testing.T) {
 	defer srv.Close()
 
 	obs := runEngine(t, srv,
-		csp.Check, frameoptions.Check, contenttypeoptions.Check,
+		cspcheck.Check, frameoptions.Check, contenttypeoptions.Check,
 		referrerpolicy.Check, permissionspolicy.Check, serverbanner.Check, cookieflags.Check,
 	)
 
