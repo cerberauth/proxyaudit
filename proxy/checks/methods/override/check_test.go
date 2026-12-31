@@ -99,9 +99,10 @@ func TestCheck_OneHeaderHonored_OneFindingOneProbePerHeader(t *testing.T) {
 
 	require.Equal(t, []string{override.CodeOverrideAccepted}, codes(summary))
 	assert.Equal(t, "X-Method-Override", summary.Observations[0].Metadata["overrides"])
-	// The GET baseline, the OPTIONS baseline, three headers and _method.
+	// The GET baseline, the OPTIONS baseline, three headers, _method and the
+	// confirmation of the accepted override.
 	options := http.MethodOptions
-	assert.Equal(t, []string{http.MethodGet, options, options, options, options, options}, requests())
+	assert.Equal(t, []string{http.MethodGet, options, options, options, options, options, options}, requests())
 }
 
 func TestCheck_POSTOnlyOverride_NeedsAggressive(t *testing.T) {

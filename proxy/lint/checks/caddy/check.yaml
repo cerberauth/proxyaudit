@@ -5,6 +5,7 @@ tags:
   - lint
   - configuration
 findings: ["header-template-injection", "x-forwarded-host-trust", "host-header-injection", "directory-listing", "exposed-management-interface", "client-ip-header-spoofing", "upstream-certificate-not-verified", "tls-deprecated-protocol"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

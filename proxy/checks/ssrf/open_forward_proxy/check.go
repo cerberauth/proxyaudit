@@ -18,6 +18,7 @@ package openforwardproxy
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	_ "embed"
 
@@ -69,7 +70,25 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		return harnessx.Result{}, nil
 	}
 
+	confidence, confirmed := harnessx.Confirm("", func() (int, bool, error) {
+		again, err := ssrfprobe.RoundTrip(ctx, sctx, target.URL, "http://"+externalHost+"/", externalHost)
+		if err != nil || again.Err != nil {
+			return 0, false, cmp.Or(err, again.Err)
+		}
+		return again.StatusCode, again.Succeeded() && marked(again.Body), nil
+	})
+	if !confirmed {
+		return harnessx.Result{}, nil
+	}
+
+	var baseline *harnessx.Exchange
+	if control != nil {
+		baseline = probebase.HeadersOnly(control.Exchange)
+	}
 	return harnessx.Result{Observations: []harnessx.Observation{{
+		Confidence:  confidence,
+		Exchange:    probe.Exchange,
+		Baseline:    baseline,
 		Title:       "Proxy forwards absolute-URI requests to arbitrary external hosts (open proxy / SSRF)",
 		Description: "An absolute-form request (GET http://" + externalHost + "/) sent to the proxy was fulfilled by fetching " + externalHost + " and returning its content, which the backend never serves. The proxy honors the client-supplied request-target authority instead of routing only to its configured backend, so an attacker can reach any host the proxy can — external or internal — turning the proxy into an open relay and SSRF pivot.",
 		Evidence:    "GET http://" + externalHost + "/ -> " + ssrfprobe.BodySignature(probe.Body),

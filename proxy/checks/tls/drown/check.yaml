@@ -9,6 +9,7 @@ tags:
 depends_on:
   - "proxy.probe.tls_info"
 findings: ["tls-drown"]
+confidence: confirmed
 cost:
   requests: 1
   weight: light

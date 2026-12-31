@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.tls_info"
 findings: ["tls-weak-cipher", "tls-forward-secrecy-missing"]
+confidence: confirmed
 cost:
   requests: 20
   weight: medium

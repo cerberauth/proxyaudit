@@ -59,5 +59,5 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, st
 		})
 	}
 
-	return harnessx.Result{Observations: observations}, nil
+	return harnessx.Result{Observations: fetched.Proven(observations)}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))

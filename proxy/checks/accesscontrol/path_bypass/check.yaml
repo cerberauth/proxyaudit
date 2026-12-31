@@ -5,6 +5,7 @@ tags:
   - accesscontrol
   - scope:host
 findings: ["path-normalization-access-control-bypass"]
+confidence: firm
 cost:
-  requests: 27
+  requests: 30
   weight: medium

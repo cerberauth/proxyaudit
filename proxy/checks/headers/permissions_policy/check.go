@@ -33,10 +33,10 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, st
 		return harnessx.Result{}, nil
 	}
 
-	return harnessx.Result{Observations: probebase.WithContentType(fetched.Header, true, harnessx.Observation{
+	return harnessx.Result{Observations: fetched.Proven(probebase.WithContentType(fetched.Header, true, harnessx.Observation{
 		Title:       headerName + " header is missing",
 		Description: "The response does not include a Permissions-Policy header, so browser features (camera, microphone, geolocation, ...) aren't restricted by policy.",
 		Evidence:    "no " + headerName + " header in response",
 		Metadata:    map[string]string{probebase.MetadataCode: CodeMissing},
-	})}, nil
+	}))}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))

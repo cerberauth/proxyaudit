@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/cerberauth/harnessx"
@@ -23,6 +24,8 @@ import (
 
 const maxBodyBytes = 1 << 15 // 32 KiB
 
+const schemeHTTPS = "https"
+
 // Response is one raw send's outcome. Err is set when the connection
 // failed or no response could be read (e.g. the proxy dropped the
 // connection on a malformed message, which counts as a rejection).
@@ -30,6 +33,7 @@ type Response struct {
 	StatusCode int
 	Header     http.Header
 	Err        error
+	Exchange   *harnessx.Exchange
 }
 
 // Rejected reports whether the message was refused: a dropped/failed
@@ -57,13 +61,13 @@ func NewTarget(sctx *scanctx.ScanContext, baseURL string) (*Target, error) {
 	host := u.Hostname()
 	port := u.Port()
 	if port == "" {
-		if u.Scheme == "https" {
+		if u.Scheme == schemeHTTPS {
 			port = "443"
 		} else {
 			port = "80"
 		}
 	}
-	return &Target{sctx: sctx, addr: net.JoinHostPort(host, port), host: host, tls: u.Scheme == "https"}, nil
+	return &Target{sctx: sctx, addr: net.JoinHostPort(host, port), host: host, tls: u.Scheme == schemeHTTPS}, nil
 }
 
 // Host returns the authority to use in a Host header for this target.
@@ -106,7 +110,7 @@ func (t *Target) Send(ctx context.Context, raw string) *Response {
 	}
 	defer resp.Body.Close()
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxBodyBytes))
-	return &Response{StatusCode: resp.StatusCode, Header: resp.Header}
+	return &Response{StatusCode: resp.StatusCode, Header: resp.Header, Exchange: t.exchange(raw, resp.StatusCode, resp.Header)}
 }
 
 func (t *Target) tlsConfig() *tls.Config {
@@ -119,4 +123,30 @@ func (t *Target) tlsConfig() *tls.Config {
 		cfg.RootCAs = t.sctx.RootCAs
 	}
 	return cfg
+}
+
+// exchange records the request written on the wire and the answer to it.
+func (t *Target) exchange(raw string, status int, header http.Header) *harnessx.Exchange {
+	head, body, _ := strings.Cut(raw, "\r\n\r\n")
+	lines := strings.Split(head, "\r\n")
+	method, rest, _ := strings.Cut(lines[0], " ")
+	path, _, _ := strings.Cut(rest, " ")
+	scheme := "http"
+	if t.tls {
+		scheme = schemeHTTPS
+	}
+	sent := http.Header{}
+	for _, line := range lines[1:] {
+		if name, value, ok := strings.Cut(line, ":"); ok {
+			sent[name] = append(sent[name], strings.TrimSpace(value))
+		}
+	}
+	return &harnessx.Exchange{
+		Method:         method,
+		URL:            scheme + "://" + t.addr + path,
+		RequestHeader:  sent,
+		RequestBody:    []byte(body),
+		StatusCode:     status,
+		ResponseHeader: header,
+	}
 }

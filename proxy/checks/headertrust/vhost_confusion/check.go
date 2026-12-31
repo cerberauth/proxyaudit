@@ -8,8 +8,10 @@ package vhostconfusion
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	_ "embed"
+	"net/http"
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/checkdef"
@@ -47,17 +49,35 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		return harnessx.Result{Err: baseline.Err}, nil
 	}
 
+	if baseline.StatusCode == http.StatusTooManyRequests {
+		return harnessx.Result{Skipped: true, SkipReason: "the target rate limits requests — cannot compare virtual hosts"}, nil
+	}
+
 	var observations []harnessx.Observation
 	for _, host := range candidateHosts {
 		spoofed, err := probebase.FetchWithHost(ctx, sctx, target.URL, host)
 		if err != nil {
 			return harnessx.Result{Observations: observations, Err: err}, nil
 		}
-		if spoofed.Err != nil || bytes.Equal(spoofed.Body, baseline.Body) {
+		if spoofed.Err != nil || spoofed.StatusCode == http.StatusTooManyRequests || bytes.Equal(spoofed.Body, baseline.Body) {
+			continue
+		}
+
+		confidence, confirmed := harnessx.Confirm(harnessx.Confidence(Def.Confidence), func() (int, bool, error) {
+			again, err := probebase.FetchWithHost(ctx, sctx, target.URL, host)
+			if err != nil || again.Err != nil {
+				return 0, false, cmp.Or(err, again.Err)
+			}
+			return again.StatusCode, !bytes.Equal(again.Body, baseline.Body), nil
+		})
+		if !confirmed {
 			continue
 		}
 
 		observations = append(observations, harnessx.Observation{
+			Confidence:  confidence,
+			Exchange:    spoofed.Exchange,
+			Baseline:    baseline.Exchange,
 			Title:       "Virtual-host confusion via crafted Host header: " + host,
 			Description: "Sending Host: " + host + " returned a different response body than the request's own host, indicating the proxy or origin routes to a different backend based on the client-supplied Host header — an attacker able to reach this listener could use it to route to an unintended (e.g. internal/admin) backend.",
 			Evidence:    "GET with own Host -> " + truncate(baseline.Body) + "; GET with Host: " + host + " -> " + truncate(spoofed.Body),

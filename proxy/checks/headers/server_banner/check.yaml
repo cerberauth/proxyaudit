@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["server-banner-disclosure"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

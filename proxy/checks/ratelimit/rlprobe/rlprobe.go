@@ -8,6 +8,8 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/cerberauth/proxyaudit/proxy/probebase"
+
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
@@ -24,9 +26,16 @@ func Throttled(status int) bool {
 // Get sends one GET to url with the given headers set and returns the
 // response status code (0 on a transport error).
 func Get(ctx context.Context, sctx *scanctx.ScanContext, url string, headers map[string]string) (int, error) {
+	status, _, err := Exchange(ctx, sctx, url, headers)
+	return status, err
+}
+
+// Exchange is Get returning the request and the response as well, without its
+// body.
+func Exchange(ctx context.Context, sctx *scanctx.ScanContext, url string, headers map[string]string) (int, *harnessx.Exchange, error) {
 	req, err := sctx.Request(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return 0, err
+		return 0, nil, err
 	}
 	for k, v := range headers {
 		req.Header.Set(k, v)
@@ -36,28 +45,30 @@ func Get(ctx context.Context, sctx *scanctx.ScanContext, url string, headers map
 	harnessx.AddRequests(ctx, 1)
 	resp, err := sctx.NoRedirectClient().Do(req)
 	if err != nil {
-		return 0, err
+		return 0, nil, err
 	}
 	_ = resp.Body.Close()
-	return resp.StatusCode, nil
+	return resp.StatusCode, probebase.Record(req, resp.StatusCode, resp.Header, nil), nil
 }
 
 // Burst sends n sequential GETs to url and returns each status (0 for a
-// transport error). It stops early once a throttled status appears, since
-// callers only need to know whether and when throttling kicks in.
-func Burst(ctx context.Context, sctx *scanctx.ScanContext, url string, n int) ([]int, error) {
+// transport error) and the last exchange. It stops early once a throttled
+// status appears, since callers only need to know whether and when throttling
+// kicks in.
+func Burst(ctx context.Context, sctx *scanctx.ScanContext, url string, n int) ([]int, *harnessx.Exchange, error) {
 	statuses := make([]int, 0, n)
+	var last *harnessx.Exchange
 	for range n {
-		status, err := Get(ctx, sctx, url, nil)
+		status, exchange, err := Exchange(ctx, sctx, url, nil)
 		if err != nil {
-			return statuses, err
+			return statuses, last, err
 		}
-		statuses = append(statuses, status)
+		statuses, last = append(statuses, status), exchange
 		if Throttled(status) {
 			break
 		}
 	}
-	return statuses, nil
+	return statuses, last, nil
 }
 
 // AnyThrottled reports whether any status in the slice is a throttle.

@@ -6,6 +6,7 @@ tags:
   - scope:host
 depends_on: []
 findings: ["exposed-management-interface", "exposed-management-endpoint"]
+confidence: confirmed
 cost:
   requests: 36
   weight: medium

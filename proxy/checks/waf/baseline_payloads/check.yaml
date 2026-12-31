@@ -6,6 +6,7 @@ tags:
   - filtering
   - scope:resource
 findings: ["waf-baseline-payloads-not-blocked"]
+confidence: tentative
 cost:
   requests: 10
   weight: medium

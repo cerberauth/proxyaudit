@@ -79,11 +79,23 @@ Flags:
       --report-header stringToString   additional HTTP headers for the report transport (key=value)
       --report-format string           format for --report-url (default "json")
       --show-all-findings              show every finding on stdout, not just vulnerable ones
+      --min-confidence string          tentative | firm | confirmed (default "firm")
 ```
 
 Exit codes: `0` no findings (informational observations aside), `1` findings present, `2` runtime/connection
 error — standard for CI usage. See the [GitHub Actions guide](https://www.cerberauth.com/docs/proxyaudit/github-actions/)
 for CI examples.
+
+Each finding carries a `confidence`: `confirmed` (verified against a control request, or a plain fact of the
+response or configuration), `firm` (strong signal, not verified) or `tentative` (heuristic, or a legitimate
+server could answer the same). `--min-confidence` is `firm` by default: `tentative` findings do not change the
+exit code and are left out of the terminal view, which says how many. `--output` and `--report-url` always get
+every finding.
+
+A finding resting on a comparison has its decisive request sent a second time, so a transient response is not
+reported; when it cannot be repeated, it is at most `firm`. Findings carry the request and response proving them,
+and the one they were compared to, as evidence, with credential headers masked. Response bodies which would put an
+exposed file, a secret or an internal host's answer into the report are withheld.
 
 CSP, frame protection, Referrer-Policy and Permissions-Policy are only acted on
 by browsers, so their observations are informational when the response is not

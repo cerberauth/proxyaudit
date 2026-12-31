@@ -5,6 +5,7 @@ tags:
   - methods
   - scope:resource
 findings: ["http-method-override-accepted", "http-method-override-auth-bypass"]
+confidence: confirmed
 cost:
-  requests: 13
+  requests: 15
   weight: medium

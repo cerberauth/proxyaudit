@@ -54,7 +54,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 
 	// Drive the proxy into throttling first; a slightly larger burst than
 	// detection alone, to cross the limit reliably.
-	statuses, err := rlprobe.Burst(ctx, sctx, target.URL, rlprobe.BurstSize+10)
+	statuses, _, err := rlprobe.Burst(ctx, sctx, target.URL, rlprobe.BurstSize+10)
 	if err != nil {
 		return harnessx.Result{Err: err}, nil
 	}
@@ -66,7 +66,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		// Confirm the plain client is still throttled right now, so a
 		// success under the spoofed header is attributable to the header,
 		// not to the limit window having elapsed.
-		plain, err := rlprobe.Get(ctx, sctx, target.URL, nil)
+		plain, throttled, err := rlprobe.Exchange(ctx, sctx, target.URL, nil)
 		if err != nil {
 			return harnessx.Result{Err: err}, nil
 		}
@@ -75,14 +75,24 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		}
 
 		ip := freshIP(i)
-		spoofed, err := rlprobe.Get(ctx, sctx, target.URL, map[string]string{h: ip})
+		spoofed, bypass, err := rlprobe.Exchange(ctx, sctx, target.URL, map[string]string{h: ip})
 		if err != nil {
 			return harnessx.Result{Err: err}, nil
 		}
 		if rlprobe.Throttled(spoofed) || spoofed == 0 {
 			continue
 		}
+		confidence, confirmed := harnessx.ConfirmVerdict("", func() (bool, error) {
+			again, err := rlprobe.Get(ctx, sctx, target.URL, map[string]string{h: freshIP(i + len(spoofHeaders))})
+			return again != 0 && !rlprobe.Throttled(again), err
+		})
+		if !confirmed {
+			continue
+		}
 		return harnessx.Result{Observations: []harnessx.Observation{{
+			Confidence:  confidence,
+			Exchange:    bypass,
+			Baseline:    throttled,
 			Title:       "Rate limit bypassed via spoofed " + h,
 			Description: "The proxy throttled a burst from this client (plain request still returns " + strconv.Itoa(plain) + "), but the same request carrying a spoofed " + h + ": " + ip + " was served normally (" + strconv.Itoa(spoofed) + "). The rate limit is keyed on the client-supplied " + h + " header rather than the real connection peer, so an attacker resets it at will by rotating that header — defeating the throttle.",
 			Evidence:    "plain -> " + strconv.Itoa(plain) + "; " + h + ": " + ip + " -> " + strconv.Itoa(spoofed),

@@ -6,6 +6,7 @@ tags:
   - scope:host
 depends_on: []
 findings: ["config-file-exposure"]
+confidence: confirmed
 cost:
   requests: 30
   weight: medium

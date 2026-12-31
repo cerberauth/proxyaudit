@@ -35,10 +35,10 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, st
 		}
 	}
 
-	return harnessx.Result{Observations: probebase.WithContentType(fetched.Header, true, harnessx.Observation{
+	return harnessx.Result{Observations: fetched.Proven(probebase.WithContentType(fetched.Header, true, harnessx.Observation{
 		Title:       "No clickjacking protection",
 		Description: "The response sets neither X-Frame-Options nor a CSP frame-ancestors directive, so it can be embedded in a frame on an attacker-controlled page.",
 		Evidence:    "no X-Frame-Options header and no frame-ancestors CSP directive in response",
 		Metadata:    map[string]string{probebase.MetadataCode: CodeMissing},
-	})}, nil
+	}))}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))

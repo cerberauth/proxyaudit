@@ -9,6 +9,7 @@ package nginxaliastraversal
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	_ "embed"
 	"net/http"
@@ -80,7 +81,21 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			continue
 		}
 
+		confidence, confirmed := harnessx.Confirm("", func() (int, bool, error) {
+			again, err := probebase.ProbePath(ctx, sctx, target.URL, offBySlashPath)
+			if err != nil || again.Err != nil {
+				return 0, false, cmp.Or(err, again.Err)
+			}
+			return again.StatusCode, again.StatusCode == http.StatusOK && bytes.Equal(again.Body, baseline.Body), nil
+		})
+		if !confirmed {
+			continue
+		}
+
 		observations = append(observations, harnessx.Observation{
+			Confidence:  confidence,
+			Exchange:    probebase.Withheld(result.Exchange),
+			Baseline:    probebase.Withheld(baseline.Exchange),
 			Title:       "Nginx off-by-slash alias traversal at " + prefix,
 			Description: "GET " + offBySlashPath + " — the location prefix " + prefix + " with no '/' separator before the filename — returned the same content as GET " + slashPath + ". This means the location matching " + prefix + " has no trailing slash, so nginx strips only the literal prefix and appends the remainder of the request path verbatim to the alias directory. An attacker can substitute a \"../\" traversal for the filename (e.g. " + prefix + "../) to escape the aliased directory and reach files outside it.",
 			Evidence:    "GET " + slashPath + " -> " + http.StatusText(baseline.StatusCode) + "; GET " + offBySlashPath + " -> " + http.StatusText(result.StatusCode) + " (identical body)",

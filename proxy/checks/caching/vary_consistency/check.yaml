@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["undeclared-cache-key-input", "authenticated-response-served-to-unauthenticated-request"]
+confidence: confirmed
 cost:
   requests: 8
   weight: medium

@@ -70,6 +70,9 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		})
 	}
 
+	for i := range observations {
+		observations[i].Exchange = result.Exchange
+	}
 	return harnessx.Result{Observations: observations}, nil
 })
 

@@ -9,6 +9,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["missing-hsts"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

@@ -9,6 +9,7 @@ tags:
 depends_on:
   - "proxy.probe.tls_info"
 findings: ["tls-certificate-untrusted", "tls-certificate-expired", "tls-certificate-hostname-mismatch"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

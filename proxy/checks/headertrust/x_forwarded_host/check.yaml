@@ -5,6 +5,7 @@ tags:
   - headertrust
   - scope:resource
 findings: ["x-forwarded-host-trust"]
+confidence: confirmed
 cost:
   requests: 2
   weight: light

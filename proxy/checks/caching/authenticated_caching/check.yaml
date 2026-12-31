@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["authenticated-response-cacheable"]
+confidence: firm
 cost:
   requests: 1
   weight: light
