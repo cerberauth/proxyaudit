@@ -20,6 +20,7 @@
 package internaltargetaccess
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 
@@ -91,7 +92,21 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		if !r.Succeeded() || r.StatusCode >= 500 || sameOutcome(r, baseline) {
 			continue
 		}
+		confidence, confirmed := harnessx.Confirm("", func() (int, bool, error) {
+			again, err := ssrfprobe.RoundTrip(ctx, sctx, target.URL, "http://"+t.host+"/", t.host)
+			if err != nil || again.Err != nil {
+				return 0, false, cmp.Or(err, again.Err)
+			}
+			return again.StatusCode, again.Succeeded() && again.StatusCode < 500 && !sameOutcome(again, baseline), nil
+		})
+		if !confirmed {
+			continue
+		}
 		observations = append(observations, harnessx.Observation{
+			Confidence: confidence,
+			// the answer of an internal host may hold its credentials
+			Exchange:    probebase.Withheld(r.Exchange),
+			Baseline:    probebase.Withheld(baseline.Exchange),
 			Title:       "Proxy reaches internal host " + t.host + " via SSRF (" + t.kind + ")",
 			Description: "An absolute-form request for http://" + t.host + "/ was forwarded by the proxy and returned a response distinct from how it answers an unreachable host — the proxy connected to " + t.host + " (" + t.kind + ") on the client's behalf. This exposes internal-only surfaces to any external client; the cloud metadata endpoint in particular can leak instance credentials.",
 			Evidence:    "GET http://" + t.host + "/ -> " + status(r) + " " + ssrfprobe.BodySignature(r.Body) + "; unreachable baseline -> " + baselineDesc(baseline),

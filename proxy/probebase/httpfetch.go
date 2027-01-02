@@ -48,6 +48,8 @@ type FetchResult struct {
 	Header     http.Header
 	Body       []byte
 	Err        error
+	// Exchange is the request and response, nil for a prefetched one.
+	Exchange *harnessx.Exchange
 }
 
 // HTTPFetchCheck performs the single shared GET request against the
@@ -97,7 +99,7 @@ func do(client *http.Client, req *http.Request) (*FetchResult, error) {
 	defer resp.Body.Close()
 
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, MaxBodyBytes))
-	return &FetchResult{StatusCode: resp.StatusCode, Header: resp.Header, Body: body}, nil
+	return &FetchResult{StatusCode: resp.StatusCode, Header: resp.Header, Body: body, Exchange: Record(req, resp.StatusCode, resp.Header, body)}, nil
 }
 
 // Fetch reads the shared FetchResult off store, populated by

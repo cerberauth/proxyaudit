@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/cerberauth/harnessx"
+
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
 
@@ -18,6 +20,7 @@ type PathResult struct {
 	Header     http.Header
 	Body       []byte
 	Err        error
+	Exchange   *harnessx.Exchange
 }
 
 // ProbePath sends one GET to path resolved against baseURL (query and
@@ -55,6 +58,7 @@ func ProbePathWithHeaders(ctx context.Context, sctx *scanctx.ScanContext, baseUR
 		Header:     fetched.Header,
 		Body:       fetched.Body,
 		Err:        fetched.Err,
+		Exchange:   fetched.Exchange,
 	}, nil
 }
 
@@ -69,4 +73,11 @@ func ResolvePath(baseURL, path string) (string, error) {
 	u.RawPath = ""
 	u.Fragment = ""
 	return u.String(), nil
+}
+
+func (r *PathResult) failure() error {
+	if r == nil {
+		return nil
+	}
+	return r.Err
 }

@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/cerberauth/harnessx"
+
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
 
@@ -16,6 +18,7 @@ type HostResult struct {
 	Header     http.Header
 	Body       []byte
 	Err        error
+	Exchange   *harnessx.Exchange
 }
 
 // FetchWithHost sends one GET to url, overriding the request's Host header
@@ -35,5 +38,5 @@ func FetchWithHost(ctx context.Context, sctx *scanctx.ScanContext, url, host str
 	if err != nil {
 		return nil, err
 	}
-	return &HostResult{StatusCode: fetched.StatusCode, Header: fetched.Header, Body: fetched.Body, Err: fetched.Err}, nil
+	return &HostResult{StatusCode: fetched.StatusCode, Header: fetched.Header, Body: fetched.Body, Err: fetched.Err, Exchange: fetched.Exchange}, nil
 }

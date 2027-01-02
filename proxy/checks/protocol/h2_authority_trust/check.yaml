@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["http2-authority-trust"]
+confidence: confirmed
 cost:
   requests: 3
   weight: medium

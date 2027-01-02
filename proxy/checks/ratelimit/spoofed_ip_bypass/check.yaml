@@ -8,7 +8,8 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["rate-limit-bypass-spoofed-ip"]
+confidence: confirmed
 cost:
-  requests: 30
+  requests: 31
   weight: heavy
 intrusive: true

@@ -36,7 +36,12 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, target harnessx.Targe
 
 	var observations []harnessx.Observation
 	report := func(code string, finding harnessx.FindingID, title, description, evidence string) {
-		observations = append(observations, lintctx.Observation(code, finding, title, description, evidence, nil))
+		o := lintctx.Observation(code, finding, title, description, evidence, nil)
+		if code == CodeClientAddressUntrusted {
+			// Meshes and listeners behind a trusted balancer leave it off.
+			o.Confidence = harnessx.ConfidenceFirm
+		}
+		observations = append(observations, o)
 	}
 
 	address := root.Get("admin", "address", "socketaddress", "address").String()

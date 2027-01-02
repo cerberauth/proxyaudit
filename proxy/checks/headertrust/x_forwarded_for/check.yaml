@@ -5,6 +5,7 @@ tags:
   - headertrust
   - scope:resource
 findings: ["client-ip-header-spoofing"]
+confidence: firm
 cost:
   requests: 2
   weight: light

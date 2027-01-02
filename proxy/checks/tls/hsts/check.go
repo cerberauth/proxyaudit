@@ -47,7 +47,7 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, target harnessx.Targe
 	}
 	// Browsers only process the first of several header lines.
 	observations := inspect(fetched.Header.Get(headerName), minMaxAge)
-	return harnessx.Result{Observations: probebase.WithContentType(fetched.Header, false, observations...)}, nil
+	return harnessx.Result{Observations: fetched.Proven(probebase.WithContentType(fetched.Header, false, observations...))}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))
 
 func inspect(value string, minMaxAge time.Duration) []harnessx.Observation {

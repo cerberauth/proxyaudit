@@ -6,6 +6,7 @@ tags:
   - scope:host
 depends_on: []
 findings: ["verbose-error-pages"]
+confidence: confirmed
 cost:
   requests: 4
   weight: light

@@ -40,6 +40,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	}
 
 	return harnessx.Result{Observations: []harnessx.Observation{{
+		Exchange:    result.Exchange,
 		Title:       "X-Forwarded-Host value trusted in response",
 		Description: "A spoofed " + headerName + " value was reflected back in the response, suggesting the proxy or origin uses this client-supplied header to build absolute URLs (e.g. redirects, canonical links) — a host-header-poisoning risk.",
 		Evidence:    "sent " + headerName + ": " + probebase.SpoofedHostMarker + "; reflected in " + reflectionLocation(result),

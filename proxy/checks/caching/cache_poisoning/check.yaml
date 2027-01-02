@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["unkeyed-input-cache-poisoning"]
+confidence: confirmed
 cost:
   requests: 10
   weight: heavy

@@ -6,6 +6,7 @@ tags:
   - scope:host
 depends_on: []
 findings: ["directory-listing"]
+confidence: confirmed
 cost:
   requests: 24
   weight: medium

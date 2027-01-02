@@ -47,7 +47,12 @@ func line(d *lintctx.Directive) string {
 func inspect(section *lintctx.Directive) []harnessx.Observation {
 	var out []harnessx.Observation
 	report := func(code string, finding harnessx.FindingID, title, description string, at *lintctx.Directive) {
-		out = append(out, lintctx.Observation(code, finding, title, description, line(at), at))
+		o := lintctx.Observation(code, finding, title, description, line(at), at)
+		if code == CodeStatsUnauthenticated {
+			// An ACL or the bind address may protect the page.
+			o.Confidence = harnessx.ConfidenceFirm
+		}
+		out = append(out, o)
 	}
 	name := section.Name
 	if len(section.Args) > 0 {

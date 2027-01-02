@@ -45,7 +45,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		return harnessx.Result{Skipped: true, SkipReason: "aggressive-suite check — rerun with --aggressive to send an oversized request"}, nil
 	}
 
-	control, err := rlprobe.Get(ctx, sctx, target.URL, nil)
+	control, ordinary, err := rlprobe.Exchange(ctx, sctx, target.URL, nil)
 	if err != nil {
 		return harnessx.Result{Err: err}, nil
 	}
@@ -53,7 +53,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		return harnessx.Result{Skipped: true, SkipReason: "ordinary request not accepted (status " + strconv.Itoa(control) + ") — can't tell an oversize rejection from a blanket one"}, nil
 	}
 
-	oversized, err := rlprobe.Get(ctx, sctx, target.URL, map[string]string{
+	oversized, padded, err := rlprobe.Exchange(ctx, sctx, target.URL, map[string]string{
 		"X-Proxyaudit-Pad": strings.Repeat("A", headerBytes),
 	})
 	if err != nil {
@@ -67,7 +67,12 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		return harnessx.Result{}, nil
 	}
 
+	if padded != nil {
+		padded.RequestHeader.Set("X-Proxyaudit-Pad", "("+strconv.Itoa(headerBytes)+" bytes)")
+	}
 	return harnessx.Result{Observations: []harnessx.Observation{{
+		Exchange:    padded,
+		Baseline:    ordinary,
 		Title:       "Proxy accepts oversized request headers without a limit",
 		Description: "A request carrying a single " + strconv.Itoa(headerBytes/1024) + " KiB header was accepted (" + strconv.Itoa(oversized) + ") instead of being rejected with 431/400/413. The proxy enforces no request-header size cap, so a client can force large per-request allocations on the proxy and backend — a low-cost memory-pressure / denial-of-service vector.",
 		Evidence:    strconv.Itoa(headerBytes/1024) + " KiB header -> " + strconv.Itoa(oversized) + "; ordinary request -> " + strconv.Itoa(control),

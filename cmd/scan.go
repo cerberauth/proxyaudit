@@ -3,7 +3,6 @@ package cmd
 import (
 	"context"
 	"fmt"
-	"slices"
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/reporters"
@@ -87,6 +86,11 @@ Use only against systems you own or have explicit written permission to test.`,
 				return err
 			}
 
+			minConfidence, err := cobrareportx.MinConfidenceFromFlags(cmd)
+			if err != nil {
+				return err
+			}
+
 			switch harnessx.ShortCircuitMode(shortCircuit) {
 			case harnessx.ShortCircuitOff, harnessx.ShortCircuitShadow, harnessx.ShortCircuitOn:
 			default:
@@ -104,6 +108,7 @@ Use only against systems you own or have explicit written permission to test.`,
 				Sinks:           sinks,
 				Checks:          checks,
 				ShowAllFindings: showAllFindings,
+				MinConfidence:   minConfidence,
 			})
 
 			metricsReporter := scanmetrics.New(ctx, scanmetrics.Config{Checks: checks})
@@ -136,7 +141,7 @@ Use only against systems you own or have explicit written permission to test.`,
 				return &RuntimeError{err: fmt.Errorf("connecting to target: %w", fetchErr)}
 			}
 
-			if hasFindings(summary.Observations) {
+			if len(cobrareportx.FailingObservations(summary.Observations, minConfidence)) > 0 {
 				return errFindingsPresent
 			}
 			return nil
@@ -149,13 +154,9 @@ Use only against systems you own or have explicit written permission to test.`,
 	scanCmd.Flags().StringVar(&engineFlag, "engine", "", "Hint the fronting proxy engine: nginx, traefik, envoy, caddy, or haproxy (optional, overrides auto-detection)")
 	cobrareportx.RegisterFormatFlags(scanCmd)
 	cobrareportx.RegisterTransportFlags(scanCmd)
+	cobrareportx.RegisterConfidenceFlag(scanCmd)
 
 	return scanCmd
-}
-
-// hasFindings reports whether any observation is more than informational.
-func hasFindings(observations []harnessx.Observation) bool {
-	return slices.ContainsFunc(observations, func(o harnessx.Observation) bool { return !o.Informational })
 }
 
 // recordFetchErr makes the internal shared fetch report its underlying error

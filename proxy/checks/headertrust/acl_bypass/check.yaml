@@ -5,6 +5,7 @@ tags:
   - headertrust
   - scope:resource
 findings: ["ip-access-control-bypass"]
+confidence: confirmed
 cost:
-  requests: 15
+  requests: 20
   weight: medium

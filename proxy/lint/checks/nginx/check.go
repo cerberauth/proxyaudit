@@ -31,6 +31,13 @@ const (
 
 // systemRoots are directories no web root should serve. "/etc" covers its
 // subdirectories, the others only themselves.
+// confidences lowers what other parts of the configuration can make safe: an
+// allow list upstream, or a server_name restricting the Host header.
+var confidences = map[string]harnessx.Confidence{
+	CodeStatusExposed: harnessx.ConfidenceFirm,
+	CodeHostForwarded: harnessx.ConfidenceFirm,
+}
+
 var systemRoots = []string{"/", "/etc", "/home", "/proc", "/root", "/sys", "/usr", "/var"}
 
 // clientVariables hold request headers as the client sent them.
@@ -49,7 +56,9 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, target harnessx.Targe
 func inspect(d *lintctx.Directive, parents []*lintctx.Directive) []harnessx.Observation {
 	var out []harnessx.Observation
 	report := func(code string, finding harnessx.FindingID, title, description, evidence string, at *lintctx.Directive) {
-		out = append(out, lintctx.Observation(code, finding, title, description, evidence, at))
+		o := lintctx.Observation(code, finding, title, description, evidence, at)
+		o.Confidence = confidences[code]
+		out = append(out, o)
 	}
 	statement := strings.Join(append([]string{d.Name}, d.Args...), " ")
 

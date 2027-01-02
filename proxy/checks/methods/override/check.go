@@ -11,8 +11,10 @@ package override
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	_ "embed"
+	"errors"
 	"io"
 	"net/http"
 	"slices"
@@ -71,9 +73,12 @@ func overrides() []override {
 	}})
 }
 
+var errNoResponse = errors.New("no response")
+
 type response struct {
-	status int
-	body   []byte
+	status   int
+	body     []byte
+	exchange *harnessx.Exchange
 }
 
 func (r *response) equal(o *response) bool {
@@ -109,7 +114,7 @@ func (p *prober) send(ctx context.Context, method string, anonymous bool, o *ove
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, probebase.MaxBodyBytes))
-	return &response{resp.StatusCode, body}, nil
+	return &response{resp.StatusCode, body, probebase.Record(req, resp.StatusCode, resp.Header, nil)}, nil
 }
 
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
@@ -164,6 +169,7 @@ func (p *prober) probeWire(ctx context.Context, wire, method string, baseline *r
 
 	var accepted []string
 	var first override
+	var proof *response
 	for _, o := range overrides() {
 		overridden, err := p.send(ctx, wire, false, &o, method)
 		if err != nil {
@@ -171,7 +177,7 @@ func (p *prober) probeWire(ctx context.Context, wire, method string, baseline *r
 		}
 		if overridden.equal(baseline) {
 			if len(accepted) == 0 {
-				first = o
+				first, proof = o, overridden
 			}
 			accepted = append(accepted, o.name)
 		}
@@ -179,9 +185,25 @@ func (p *prober) probeWire(ctx context.Context, wire, method string, baseline *r
 	if len(accepted) == 0 {
 		return nil, nil
 	}
+	repeat := func(anonymous bool) func() (int, bool, error) {
+		return func() (int, bool, error) {
+			again, err := p.send(ctx, wire, anonymous, &first, method)
+			if err != nil || again == nil {
+				return 0, false, cmp.Or(err, errNoResponse)
+			}
+			return again.status, again.equal(baseline), nil
+		}
+	}
+	confidence, confirmed := harnessx.Confirm("", repeat(false))
+	if !confirmed {
+		return nil, nil
+	}
 
 	evidence := wire + " -> " + http.StatusText(rejected.status) + "; " + wire + " overridden to " + method + " -> " + http.StatusText(baseline.status) + ", the " + method + " response"
 	observations := []harnessx.Observation{{
+		Confidence:  confidence,
+		Exchange:    proof.exchange,
+		Baseline:    baseline.exchange,
 		FindingID:   "http-method-override-accepted",
 		Title:       "HTTP method override accepted",
 		Description: "A " + wire + " request is executed as " + method + " when asked through " + strings.Join(accepted, ", ") + ", so rules that only look at the method on the request line can be sidestepped.",
@@ -201,7 +223,14 @@ func (p *prober) probeWire(ctx context.Context, wire, method string, baseline *r
 	if err != nil || !bypass.equal(baseline) {
 		return observations, err
 	}
+	confidence, confirmed = harnessx.Confirm("", repeat(true))
+	if !confirmed {
+		return observations, nil
+	}
 	return append(observations, harnessx.Observation{
+		Confidence:  confidence,
+		Exchange:    bypass.exchange,
+		Baseline:    baseline.exchange,
 		FindingID:   "http-method-override-auth-bypass",
 		Title:       "HTTP method override bypasses authentication",
 		Description: "A " + wire + " request without credentials, overridden to " + method + " through " + first.name + ", receives the response the authenticated " + method + " request receives.",

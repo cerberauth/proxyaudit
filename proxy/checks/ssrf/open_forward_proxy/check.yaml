@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["open-forward-proxy"]
+confidence: confirmed
 cost:
   requests: 5
   weight: medium

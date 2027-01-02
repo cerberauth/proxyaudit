@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/cerberauth/harnessx"
+
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
 
@@ -37,6 +39,7 @@ type ReflectionResult struct {
 	ReflectedInBody bool
 	ReflectedHeader string // response header name the marker was found in, if any
 	Err             error
+	Exchange        *harnessx.Exchange
 }
 
 // ProbeWithHeader sends one GET to url with headerName set to headerValue,
@@ -71,7 +74,7 @@ func ProbeWithHeaders(ctx context.Context, sctx *scanctx.ScanContext, url string
 		return &ReflectionResult{Err: fetched.Err}, nil
 	}
 
-	result := &ReflectionResult{StatusCode: fetched.StatusCode, Header: fetched.Header, Body: fetched.Body}
+	result := &ReflectionResult{StatusCode: fetched.StatusCode, Header: fetched.Header, Body: fetched.Body, Exchange: fetched.Exchange}
 	result.ReflectedInBody, result.ReflectedHeader = FindMarker(fetched.Header, fetched.Body, marker)
 	return result, nil
 }
@@ -101,7 +104,7 @@ func ProbeWithHost(ctx context.Context, sctx *scanctx.ScanContext, url, host, ma
 		return &ReflectionResult{Err: fetched.Err}, nil
 	}
 
-	result := &ReflectionResult{StatusCode: fetched.StatusCode, Header: fetched.Header, Body: fetched.Body}
+	result := &ReflectionResult{StatusCode: fetched.StatusCode, Header: fetched.Header, Body: fetched.Body, Exchange: fetched.Exchange}
 	result.ReflectedInBody, result.ReflectedHeader = FindMarker(fetched.Header, fetched.Body, marker)
 	return result, nil
 }

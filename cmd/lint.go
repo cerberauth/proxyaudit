@@ -82,6 +82,11 @@ installed.`,
 				return err
 			}
 
+			minConfidence, err := cobrareportx.MinConfidenceFromFlags(cmd)
+			if err != nil {
+				return err
+			}
+
 			checks := lint.Checks()
 			reporter := harnessreport.New(ctx, harnessreport.Config{
 				ToolName:        name,
@@ -90,6 +95,7 @@ installed.`,
 				Sinks:           sinks,
 				Checks:          checks,
 				ShowAllFindings: showAllFindings,
+				MinConfidence:   minConfidence,
 			})
 
 			summary, err := newEngine(checks, harnessx.WithReporters(reporter)).Run(ctx, lint.NewTarget(config))
@@ -106,7 +112,7 @@ installed.`,
 			}
 
 			// Informational observations alone don't fail the command.
-			if hasFindings(summary.Observations) {
+			if len(cobrareportx.FailingObservations(summary.Observations, minConfidence)) > 0 {
 				return errFindingsPresent
 			}
 			return nil
@@ -117,6 +123,7 @@ installed.`,
 	lintCmd.Flags().StringVar(&gixyFlag, "gixy", gixyAuto, `Gixy executable run on nginx configurations, "auto" to use it when installed or "off"`)
 	cobrareportx.RegisterFormatFlags(lintCmd)
 	cobrareportx.RegisterTransportFlags(lintCmd)
+	cobrareportx.RegisterConfidenceFlag(lintCmd)
 
 	return lintCmd
 }

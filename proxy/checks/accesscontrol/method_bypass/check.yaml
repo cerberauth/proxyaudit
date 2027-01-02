@@ -5,6 +5,7 @@ tags:
   - accesscontrol
   - scope:host
 findings: ["http-method-access-control-bypass"]
+confidence: confirmed
 cost:
-  requests: 21
+  requests: 24
   weight: medium
