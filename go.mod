@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/BurntSushi/toml v1.6.0
-	github.com/cerberauth/cache-detective v0.3.2-0.20270102112510-5b2c4ce87d90
+	github.com/cerberauth/cache-detective v0.3.2-0.20270102120836-69761bd60ad4
 	github.com/cerberauth/harnessx v0.7.2-0.20270102110237-2b319a01b2c4
 	github.com/cerberauth/x v0.0.0-20270102112439-d70b664a7d16
 	github.com/getargvio/argvio-go v0.7.0
