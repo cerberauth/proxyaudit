@@ -7,7 +7,7 @@ require (
 	github.com/cerberauth/cache-detective v0.3.1
 	github.com/cerberauth/harnessx v0.7.1
 	github.com/cerberauth/x v0.0.0-20261219231924-a188a8b0cb32
-	github.com/getargvio/argvio-go v0.7.0
+	github.com/getargvio/argvio-go v0.8.0
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel v1.48.0
