@@ -46,6 +46,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 
 	var categories []string
 	passed := map[string][]string{} // category -> evidence of each payload passed through
+	proofs := map[string]harnessx.Observation{}
 	blockedAny := false
 	for _, p := range probebase.WAFPayloads {
 		result, err := probebase.ProbeWAF(ctx, sctx, target.URL, probebase.QueryDelivery.Build(param, p.Value))
@@ -57,7 +58,19 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			continue
 		}
 		if _, ok := passed[p.Category]; !ok {
+			confidence, confirmed := harnessx.ConfirmVerdict(harnessx.Confidence(Def.Confidence), func() (bool, error) {
+				again, err := probebase.ProbeWAF(ctx, sctx, target.URL, probebase.QueryDelivery.Build(param, p.Value))
+				if err != nil {
+					return false, err
+				}
+				return !probebase.WAFBlocked(control, again), nil
+			})
+			if !confirmed {
+				blockedAny = true
+				continue
+			}
 			categories = append(categories, p.Category)
+			proofs[p.Category] = harnessx.Observation{Confidence: confidence, Exchange: probebase.HeadersOnly(result.Exchange), Baseline: probebase.HeadersOnly(control.Exchange)}
 		}
 		passed[p.Category] = append(passed[p.Category], fmt.Sprintf("%s -> %s", p.Value, status(result)))
 	}
@@ -72,6 +85,9 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			description += " No baseline payload of any category was blocked, so no WAF or request filtering appears to be in front of the backend."
 		}
 		observations = append(observations, harnessx.Observation{
+			Confidence:  proofs[category].Confidence,
+			Exchange:    proofs[category].Exchange,
+			Baseline:    proofs[category].Baseline,
 			Title:       label + " payload not blocked",
 			Description: description,
 			Evidence:    "GET ?" + param + "=<payload>: " + strings.Join(passed[category], "; "),

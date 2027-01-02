@@ -91,6 +91,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			Evidence:      "no Access-Control-* header on " + p.urls[0],
 			Metadata:      map[string]string{probebase.MetadataCode: CodeMissing},
 			Informational: true,
+			Exchange:      p.proof,
 		})
 	}
 	return result, nil
@@ -107,6 +108,9 @@ type prober struct {
 	reflected  map[string]bool // URLs granting the arbitrary origin
 	answered   bool
 	configured bool
+	// proof is the answer to the arbitrary origin, which shows the absence of
+	// CORS headers.
+	proof *harnessx.Exchange
 }
 
 func newProber(sctx *scanctx.ScanContext, targetURL string) (*prober, error) {
@@ -162,7 +166,10 @@ func (p *prober) run(ctx context.Context, variant string) (harnessx.Result, erro
 		if response.Err != nil {
 			continue
 		}
-		observations = append(observations, p.inspect(variant, probed, headers[originHeader], response)...)
+		for _, o := range p.inspect(variant, probed, headers[originHeader], response) {
+			o.Exchange = response.Exchange
+			observations = append(observations, o)
+		}
 	}
 	return harnessx.Result{Observations: observations}, nil
 }
@@ -192,6 +199,7 @@ func (p *prober) inspect(variant, probed, origin string, response *probebase.COR
 	switch variant {
 	case variantArbitrary:
 		p.answered = true
+		p.proof = response.Exchange
 		p.configured = p.configured || hasCORSHeaders(response.Header)
 		p.reflected[probed] = acao == origin
 		return arbitraryOriginObservations(acao, origin, credentials, observation)

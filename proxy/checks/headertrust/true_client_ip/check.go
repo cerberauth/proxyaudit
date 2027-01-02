@@ -39,6 +39,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	}
 
 	return harnessx.Result{Observations: []harnessx.Observation{{
+		Exchange:    result.Exchange,
 		Title:       "True-Client-IP value reflected in response",
 		Description: "A spoofed " + headerName + " value was reflected back in the response, suggesting the proxy or an origin it trusts treats this single-hop client-supplied header as authoritative.",
 		Evidence:    "sent " + headerName + ": " + probebase.SpoofedIPMarker + "; reflected in " + reflectionLocation(result),

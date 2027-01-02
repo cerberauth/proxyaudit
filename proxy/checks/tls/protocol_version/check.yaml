@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.tls_info"
 findings: ["tls-deprecated-protocol"]
+confidence: confirmed
 cost:
   requests: 4
   weight: light

@@ -50,7 +50,12 @@ func Inspect(request string, body []byte) []harnessx.Observation {
 	var observations []harnessx.Observation
 	for _, signature := range errorsignatures.Match(body) {
 		disclosure := disclosures[signature.Kind]
+		var confidence harnessx.Confidence
+		if signature.Kind == errorsignatures.InternalPath {
+			confidence = harnessx.ConfidenceFirm
+		}
 		observations = append(observations, harnessx.Observation{
+			Confidence:  confidence,
 			Title:       disclosure.title,
 			Description: "A response discloses internal details (" + signature.Name + ") instead of a generic error.",
 			Evidence:    request + " matched: " + signature.Name,
@@ -78,8 +83,9 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 
 	var observations []harnessx.Observation
 	reported := map[string]bool{}
-	report := func(request string, body []byte) {
+	report := func(request string, body []byte, exchange *harnessx.Exchange) {
 		for _, o := range Inspect(request, body) {
+			o.Exchange = exchange
 			if code := o.Metadata[probebase.MetadataCode]; !reported[code] {
 				reported[code] = true
 				observations = append(observations, o)
@@ -90,11 +96,11 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	for _, path := range missing {
 		notFound, err := probebase.ProbePath(ctx, sctx, target.URL, path)
 		if err == nil && notFound.Err == nil {
-			report("GET "+path, withoutEcho(notFound.Body, path))
+			report("GET "+path, withoutEcho(notFound.Body, path), notFound.Exchange)
 		}
 	}
-	if body, err := probeMalformedRange(ctx, sctx, target.URL); err == nil {
-		report("GET the target with Range: bytes=abc-xyz", withoutEcho(body, targetURL.Path))
+	if body, exchange, err := probeMalformedRange(ctx, sctx, target.URL); err == nil {
+		report("GET the target with Range: bytes=abc-xyz", withoutEcho(body, targetURL.Path), exchange)
 	}
 
 	return harnessx.Result{Observations: observations}, nil
@@ -109,19 +115,20 @@ func withoutEcho(body []byte, path string) []byte {
 	return bytes.ReplaceAll(body, []byte(path), nil)
 }
 
-func probeMalformedRange(ctx context.Context, sctx *scanctx.ScanContext, targetURL string) ([]byte, error) {
+func probeMalformedRange(ctx context.Context, sctx *scanctx.ScanContext, targetURL string) ([]byte, *harnessx.Exchange, error) {
 	req, err := sctx.Request(ctx, http.MethodGet, targetURL, nil)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	req.Header.Set("Range", "bytes=abc-xyz")
 
 	harnessx.AddRequests(ctx, 1)
 	resp, err := sctx.HTTPClient.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer resp.Body.Close()
 
-	return io.ReadAll(io.LimitReader(resp.Body, probebase.MaxBodyBytes))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, probebase.MaxBodyBytes))
+	return body, probebase.Record(req, resp.StatusCode, resp.Header, body), err
 }

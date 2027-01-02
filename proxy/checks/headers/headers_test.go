@@ -193,3 +193,14 @@ func TestCORS_ScopedToTrustedOrigin_NoFindings(t *testing.T) {
 	obs := runEngine(t, srv, cors.Check)
 	assert.Empty(t, obs)
 }
+
+func TestMissingCORSIsProven(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer server.Close()
+
+	summary, err := harnessx.New(harnessx.WithChecks(cors.Check)).Run(t.Context(), scanctx.NewTarget(server.URL, &scanctx.ScanContext{HTTPClient: server.Client()}))
+
+	require.NoError(t, err)
+	require.Len(t, summary.Observations, 1)
+	require.NotNil(t, summary.Observations[0].Exchange)
+}

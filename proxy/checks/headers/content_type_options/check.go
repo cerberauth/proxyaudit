@@ -34,10 +34,10 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, st
 		return harnessx.Result{}, nil
 	}
 
-	return harnessx.Result{Observations: probebase.WithContentType(fetched.Header, false, harnessx.Observation{
+	return harnessx.Result{Observations: fetched.Proven(probebase.WithContentType(fetched.Header, false, harnessx.Observation{
 		Title:       headerName + " header is missing or not set to nosniff",
 		Description: "The response does not set X-Content-Type-Options: nosniff, allowing browsers to MIME-sniff the response into an unintended, potentially executable content type.",
 		Evidence:    headerName + ": " + fetched.Header.Get(headerName),
 		Metadata:    map[string]string{probebase.MetadataCode: CodeMissing},
-	})}, nil
+	}))}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))

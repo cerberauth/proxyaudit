@@ -31,6 +31,13 @@ const (
 	CodeDeprecatedTLSVersion = "caddy.tls_deprecated_version"
 )
 
+// confidences lowers templates, which are only exploitable when one of them
+// renders a request value, and a forwarded header the backend may ignore.
+var confidences = map[string]harnessx.Confidence{
+	CodeTemplates:            harnessx.ConfidenceTentative,
+	CodeClientHeaderUpstream: harnessx.ConfidenceFirm,
+}
+
 var forwardedHeaders = map[string]harnessx.FindingID{
 	"host":             "host-header-injection",
 	"x-forwarded-host": "x-forwarded-host-trust",
@@ -56,7 +63,9 @@ func inspect(d *lintctx.Directive, parents []*lintctx.Directive) []harnessx.Obse
 	var out []harnessx.Observation
 	report := func(code string, finding harnessx.FindingID, title, description string) {
 		statement := strings.Join(append([]string{d.Name}, d.Args...), " ")
-		out = append(out, lintctx.Observation(code, finding, title, description, statement, d))
+		o := lintctx.Observation(code, finding, title, description, statement, d)
+		o.Confidence = confidences[code]
+		out = append(out, o)
 	}
 
 	switch d.Name {

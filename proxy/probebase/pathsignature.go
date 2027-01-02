@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"net/http"
 	"net/url"
 	"path"
@@ -33,6 +34,8 @@ type PathSignature struct {
 	Code          string
 	FindingID     harnessx.FindingID
 	Informational bool
+	// Confidence lowers the observation of a hit whose content match is loose.
+	Confidence harnessx.Confidence
 	// Absolute probes Path as it is, never under the base path.
 	Absolute bool
 }
@@ -158,13 +161,28 @@ func probeSignature(ctx context.Context, sctx *scanctx.ScanContext, baseURL stri
 	if sig.Code != "" {
 		metadata[MetadataCode] = sig.Code
 	}
+	confidence, confirmed := harnessx.Confirm(sig.Confidence, func() (int, bool, error) {
+		again, err := ProbePath(ctx, sctx, baseURL, p.path)
+		if err != nil || again.Err != nil {
+			return 0, false, errors.Join(err, again.failure())
+		}
+		return again.StatusCode, matches(sig, again), nil
+	})
+	if !confirmed {
+		return nil, nil
+	}
+
 	return &harnessx.Observation{
+		// the content of a hit is what the check found, so it is withheld
+		Exchange:      Withheld(result.Exchange),
+		Baseline:      HeadersOnly(missing.Exchange),
 		FindingID:     sig.FindingID,
 		Title:         sig.Title,
 		Description:   sig.Description,
 		Evidence:      "GET " + p.path + " -> " + http.StatusText(result.StatusCode),
 		Metadata:      metadata,
 		Informational: sig.Informational,
+		Confidence:    confidence,
 	}, nil
 }
 

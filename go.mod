@@ -4,9 +4,9 @@ go 1.27.0
 
 require (
 	github.com/BurntSushi/toml v1.6.0
-	github.com/cerberauth/cache-detective v0.3.1
-	github.com/cerberauth/harnessx v0.7.1
-	github.com/cerberauth/x v0.0.0-20261219231924-a188a8b0cb32
+	github.com/cerberauth/cache-detective v0.3.2-0.20270102112510-5b2c4ce87d90
+	github.com/cerberauth/harnessx v0.7.2-0.20270102110237-2b319a01b2c4
+	github.com/cerberauth/x v0.0.0-20270102112439-d70b664a7d16
 	github.com/getargvio/argvio-go v0.7.0
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
@@ -21,7 +21,7 @@ require (
 	github.com/atotto/clipboard v0.1.4 // indirect
 	github.com/bits-and-blooms/bitset v1.30.1 // indirect
 	github.com/cenkalti/backoff/v7 v7.0.3 // indirect
-	github.com/cerberauth/reportx v0.5.0 // indirect
+	github.com/cerberauth/reportx v0.5.1-0.20270102112406-d61169399642 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20261216112014-4a8c41abade1 // indirect

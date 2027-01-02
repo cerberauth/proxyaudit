@@ -31,6 +31,7 @@ type Result struct {
 	ReflectedInBody bool
 	ReflectedHeader string
 	Err             error
+	Exchange        *harnessx.Exchange
 }
 
 // Reflected reports whether the marker came back in the body or a header.
@@ -76,6 +77,7 @@ func RoundTrip(ctx context.Context, sctx *scanctx.ScanContext, url, authority, m
 
 	inBody, header := probebase.FindMarker(resp.Header, body, marker)
 	return &Result{
+		Exchange:        probebase.Record(req, resp.StatusCode, resp.Header, body),
 		StatusCode:      resp.StatusCode,
 		Proto:           resp.Proto,
 		Header:          resp.Header,

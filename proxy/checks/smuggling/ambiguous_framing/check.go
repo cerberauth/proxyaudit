@@ -47,6 +47,8 @@ type variant struct {
 	why     string
 	headers string // header lines (each ending in CRLF) after Host/Connection
 	body    string
+	// confidence lowers a variant a conforming server may accept.
+	confidence harnessx.Confidence
 }
 
 // variants are RFC-violating framings a conformant proxy must reject. Each
@@ -61,11 +63,13 @@ var variants = []variant{
 		body:    "AAAAAA", // 6 bytes; both lengths are satisfiable, so no parser stalls
 	},
 	{
-		id:      "cl_te",
-		title:   "both Content-Length and Transfer-Encoding",
-		why:     "Content-Length and Transfer-Encoding: chunked together — the CL.TE / TE.CL ambiguity, where one hop honors the length and the other the chunking",
-		headers: "Content-Length: 6" + crlf + "Transfer-Encoding: chunked" + crlf,
-		body:    "0" + crlf + crlf + "X", // valid empty chunk (5 bytes) + 1 pad byte = 6, satisfies CL too
+		id: "cl_te",
+		// RFC 9112 6.1 lets a server process it by Transfer-Encoding alone.
+		confidence: harnessx.ConfidenceTentative,
+		title:      "both Content-Length and Transfer-Encoding",
+		why:        "Content-Length and Transfer-Encoding: chunked together — the CL.TE / TE.CL ambiguity, where one hop honors the length and the other the chunking",
+		headers:    "Content-Length: 6" + crlf + "Transfer-Encoding: chunked" + crlf,
+		body:       "0" + crlf + crlf + "X", // valid empty chunk (5 bytes) + 1 pad byte = 6, satisfies CL too
 	},
 	{
 		id:      "te_obfuscated_value",
@@ -112,7 +116,17 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 		if resp.Rejected() {
 			continue
 		}
+		confidence, confirmed := harnessx.Confirm(v.confidence, func() (int, bool, error) {
+			again := tgt.Send(ctx, build(path, tgt.Host(), v.headers, v.body))
+			return again.StatusCode, !again.Rejected(), again.Err
+		})
+		if !confirmed {
+			continue
+		}
 		observations = append(observations, harnessx.Observation{
+			Confidence:  confidence,
+			Exchange:    resp.Exchange,
+			Baseline:    control.Exchange,
 			Title:       "Proxy accepts ambiguous request framing (" + v.title + ")",
 			Description: "A request with " + v.why + " was accepted by the proxy (" + describe(resp) + ") instead of being rejected as RFC 9112 requires. If the back-end resolves the message length differently from this front-end, the mismatch is a request-smuggling / desync primitive. This check does not attempt the desync itself — it reports only that the malformed framing was not rejected.",
 			Evidence:    "POST " + path + " with " + v.title + " -> " + describe(resp) + "; well-formed control -> " + describe(control),

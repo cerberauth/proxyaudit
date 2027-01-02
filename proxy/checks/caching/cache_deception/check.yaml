@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["web-cache-deception"]
+confidence: firm
 cost:
   requests: 6
   weight: medium

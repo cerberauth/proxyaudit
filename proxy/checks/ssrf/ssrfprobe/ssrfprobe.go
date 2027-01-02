@@ -34,6 +34,7 @@ type Response struct {
 	Header     http.Header
 	Body       []byte
 	Err        error
+	Exchange   *harnessx.Exchange
 }
 
 // Succeeded reports whether a response line was read at all.
@@ -98,7 +99,19 @@ func RoundTrip(ctx context.Context, sctx *scanctx.ScanContext, baseURL, requestT
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, maxBodyBytes))
-	return &Response{StatusCode: resp.StatusCode, Header: resp.Header, Body: body}, nil
+	target := requestTarget
+	if strings.HasPrefix(target, "/") {
+		target = u.Scheme + "://" + u.Host + target
+	}
+	exchange := &harnessx.Exchange{
+		Method:         http.MethodGet,
+		URL:            target,
+		RequestHeader:  http.Header{"Host": {hostHeader}},
+		StatusCode:     resp.StatusCode,
+		ResponseHeader: resp.Header,
+		ResponseBody:   body[:min(len(body), harnessx.MaxExchangeBodySize)],
+	}
+	return &Response{StatusCode: resp.StatusCode, Header: resp.Header, Body: body, Exchange: exchange}, nil
 }
 
 // tlsConfig mirrors the trust settings of the scan's HTTP client (so a

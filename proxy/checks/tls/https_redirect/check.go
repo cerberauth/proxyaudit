@@ -70,6 +70,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 
 	if resp.StatusCode < 300 {
 		return harnessx.Result{Observations: []harnessx.Observation{{
+			Exchange:    probebase.Record(req, resp.StatusCode, resp.Header, nil),
 			Title:       "Plain HTTP request is not redirected to HTTPS",
 			Description: "A plain-HTTP request to the target received a non-redirect response instead of being redirected to HTTPS, allowing traffic to be sent (and intercepted) unencrypted.",
 			Evidence:    fmt.Sprintf("GET %s -> %d", httpURL.String(), resp.StatusCode),
@@ -81,6 +82,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	loc, err := url.Parse(location)
 	if err != nil || loc.Scheme != "https" {
 		return harnessx.Result{Observations: []harnessx.Observation{{
+			Exchange:    probebase.Record(req, resp.StatusCode, resp.Header, nil),
 			Title:       "HTTP redirect does not point to HTTPS",
 			Description: "A plain-HTTP request to the target was redirected, but not to an https:// URL.",
 			Evidence:    "Location: " + location,

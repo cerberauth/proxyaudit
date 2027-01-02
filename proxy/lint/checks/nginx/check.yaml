@@ -5,6 +5,7 @@ tags:
   - lint
   - configuration
 findings: ["nginx-alias-traversal", "filesystem-root-exposure", "untrusted-dns-resolver", "host-header-injection", "exposed-management-interface"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

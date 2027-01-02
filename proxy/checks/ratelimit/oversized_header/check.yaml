@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["oversized-request-headers"]
+confidence: firm
 cost:
   requests: 2
   weight: light

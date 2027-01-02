@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/cerberauth/harnessx"
+
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
 
@@ -21,6 +23,7 @@ type CORSResult struct {
 	StatusCode int
 	Header     http.Header
 	Err        error
+	Exchange   *harnessx.Exchange
 }
 
 // ProbeCORS sends one request of method to url with every entry in headers
@@ -40,5 +43,5 @@ func ProbeCORS(ctx context.Context, sctx *scanctx.ScanContext, url, method strin
 	if err != nil {
 		return nil, err
 	}
-	return &CORSResult{StatusCode: fetched.StatusCode, Header: fetched.Header, Err: fetched.Err}, nil
+	return &CORSResult{StatusCode: fetched.StatusCode, Header: fetched.Header, Err: fetched.Err, Exchange: HeadersOnly(fetched.Exchange)}, nil
 }

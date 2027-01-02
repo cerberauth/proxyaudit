@@ -6,6 +6,7 @@ tags:
   - filtering
   - scope:resource
 findings: ["waf-content-type-inconsistency"]
+confidence: firm
 cost:
-  requests: 30
+  requests: 34
   weight: heavy

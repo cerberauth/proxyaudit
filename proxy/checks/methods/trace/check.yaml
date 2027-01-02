@@ -5,6 +5,7 @@ tags:
   - methods
   - scope:resource
 findings: ["http-trace-enabled"]
+confidence: confirmed
 cost:
   requests: 2
   weight: light

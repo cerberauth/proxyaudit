@@ -185,6 +185,7 @@ func applyDef(c *harnessx.Check, def checkdef.CheckDef) {
 	c.Description = built.Description
 	c.Tags = built.Tags
 	c.Findings = built.Findings
+	c.Confidence = built.Confidence
 	c.Cost = built.Cost
 	c.Intrusive = built.Intrusive
 }

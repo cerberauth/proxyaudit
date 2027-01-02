@@ -7,6 +7,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["missing-x-content-type-options"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light
