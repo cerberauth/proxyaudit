@@ -66,7 +66,17 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	if probe.ReflectedHeader != "" {
 		where = "the " + probe.ReflectedHeader + " response header"
 	}
+	confidence, confirmed := harnessx.Confirm("", func() (int, bool, error) {
+		again := h2probe.RoundTrip(ctx, sctx, target.URL, spoofedAuthority, spoofedAuthority)
+		return again.StatusCode, again.Reflected(), again.Err
+	})
+	if !confirmed {
+		return harnessx.Result{}, nil
+	}
 	return harnessx.Result{Observations: []harnessx.Observation{{
+		Confidence:  confidence,
+		Exchange:    probe.Exchange,
+		Baseline:    control.Exchange,
 		Title:       "Proxy trusts the client-supplied HTTP/2 :authority pseudo-header",
 		Description: "Over HTTP/2, a request carrying :authority = " + spoofedAuthority + " (a host the client has no claim to) was reflected back in " + where + ", while a clean control request was not. The proxy converts/trusts the client-supplied :authority without validating it against its own configuration — the HTTP/2 analogue of Host-header injection, letting an attacker influence routing, cache keys, or absolute-URL generation via the h2 control plane.",
 		Evidence:    ":authority: " + spoofedAuthority + " -> reflected in " + where,

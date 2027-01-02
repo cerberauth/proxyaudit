@@ -5,6 +5,7 @@ tags:
   - headertrust
   - scope:resource
 findings: ["forwarded-header-inconsistency"]
+confidence: firm
 cost:
   requests: 2
   weight: light

@@ -5,6 +5,7 @@ tags:
   - lint
   - configuration
 findings: ["exposed-management-interface", "client-ip-header-spoofing", "cors-misconfiguration", "upstream-certificate-not-verified", "tls-deprecated-protocol"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

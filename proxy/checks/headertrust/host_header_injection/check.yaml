@@ -5,6 +5,7 @@ tags:
   - headertrust
   - scope:resource
 findings: ["host-header-injection"]
+confidence: confirmed
 cost:
   requests: 4
   weight: light

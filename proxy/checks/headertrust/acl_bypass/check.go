@@ -7,6 +7,7 @@
 package aclbypass
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"net/http"
@@ -69,7 +70,24 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 				continue
 			}
 
+			confidence, confirmed := harnessx.Confirm("", func() (int, bool, error) {
+				again, err := probebase.ProbePathWithHeaders(ctx, sctx, target.URL, path, map[string]string{
+					"X-Forwarded-For": ip,
+					"X-Real-IP":       ip,
+				})
+				if err != nil || again.Err != nil {
+					return 0, false, cmp.Or(err, again.Err)
+				}
+				return again.StatusCode, granted(again.StatusCode), nil
+			})
+			if !confirmed {
+				continue
+			}
+
 			observations = append(observations, harnessx.Observation{
+				Confidence:  confidence,
+				Exchange:    probebase.HeadersOnly(spoofed.Exchange),
+				Baseline:    probebase.HeadersOnly(baseline.Exchange),
 				Title:       "IP-based access control bypassed via spoofed client-IP header at " + path,
 				Description: "GET " + path + " was denied (" + http.StatusText(baseline.StatusCode) + ") without a client-IP header, but succeeded (" + http.StatusText(spoofed.StatusCode) + ") once a spoofed loopback X-Forwarded-For/X-Real-IP header was sent — the access control trusts the client-supplied header instead of the real connection address, letting an attacker reach this endpoint or bypass a downstream rate limit keyed on the same header.",
 				Evidence:    "GET " + path + " -> " + http.StatusText(baseline.StatusCode) + "; GET " + path + " with X-Forwarded-For/X-Real-IP: " + ip + " -> " + http.StatusText(spoofed.StatusCode),

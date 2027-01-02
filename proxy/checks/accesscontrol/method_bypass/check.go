@@ -5,6 +5,7 @@
 package methodbypass
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"net/http"
@@ -44,6 +45,20 @@ func granted(status int) bool {
 // Code carried in the Metadata of this check's observations.
 const CodeMethodBypass = "access_control.method_bypass"
 
+// methodConfidence lowers the methods a server answers successfully without
+// reaching the protected handler: OPTIONS is usually a CORS preflight, and a
+// POST may be a login form.
+func methodConfidence(method string) harnessx.Confidence {
+	switch method {
+	case http.MethodOptions:
+		return harnessx.ConfidenceTentative
+	case http.MethodPost:
+		return harnessx.ConfidenceFirm
+	default:
+		return ""
+	}
+}
+
 var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 	sctx := scanctx.TargetContext(target)
 
@@ -66,7 +81,21 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 				continue
 			}
 
+			confidence, confirmed := harnessx.Confirm(methodConfidence(method), func() (int, bool, error) {
+				again, err := probebase.ProbeRawPath(ctx, sctx, target.URL, method, path)
+				if err != nil || again.Err != nil {
+					return 0, false, cmp.Or(err, again.Err)
+				}
+				return again.StatusCode, granted(again.StatusCode), nil
+			})
+			if !confirmed {
+				continue
+			}
+
 			observations = append(observations, harnessx.Observation{
+				Confidence:  confidence,
+				Exchange:    probebase.HeadersOnly(result.Exchange),
+				Baseline:    probebase.HeadersOnly(baseline.Exchange),
 				Title:       "Access control bypassed via HTTP method at " + path,
 				Description: "GET " + path + " was denied (" + http.StatusText(baseline.StatusCode) + "), but " + method + " " + path + " — the identical path, reached with a different verb — succeeded (" + http.StatusText(result.StatusCode) + "). The access control only gates the verb it expects instead of every verb the backend routes to this handler, letting an attacker reach it with a different method.",
 				Evidence:    "GET " + path + " -> " + http.StatusText(baseline.StatusCode) + "; " + method + " " + path + " -> " + http.StatusText(result.StatusCode),

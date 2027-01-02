@@ -19,6 +19,7 @@
 package headerssti
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"strings"
@@ -103,7 +104,21 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			if strings.Contains(string(res.Body), p.expr) {
 				continue
 			}
+			confidence, confirmed := harnessx.Confirm("", func() (int, bool, error) {
+				again, err := probebase.ProbeWithHeader(ctx, sctx, target.URL, hdr, p.expr, product)
+				if err != nil || again.Err != nil {
+					return 0, false, cmp.Or(err, again.Err)
+				}
+				return again.StatusCode, again.ReflectedInBody && !strings.Contains(string(again.Body), p.expr), nil
+			})
+			if !confirmed {
+				continue
+			}
+
 			observations = append(observations, harnessx.Observation{
+				Confidence:  confidence,
+				Exchange:    res.Exchange,
+				Baseline:    control.Exchange,
 				Title:       "Request header " + hdr + " evaluated as a server-side template",
 				Description: "The proxy rendered a " + p.engine + " expression supplied in the " + hdr + " request header: the benign expression " + p.expr + " came back evaluated to " + product + ", while a clean control request did not contain that value. A reflected request header is being passed through a template engine (e.g. Caddy's `templates` directive), so an attacker can substitute file-read or environment-disclosure expressions for this arithmetic one.",
 				Evidence:    hdr + ": " + p.expr + " -> response contains " + product,

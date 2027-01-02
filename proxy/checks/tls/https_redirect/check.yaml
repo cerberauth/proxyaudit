@@ -6,6 +6,7 @@ tags:
   - transport
   - scope:host
 findings: ["tls-cleartext-http"]
+confidence: confirmed
 cost:
   requests: 1
   weight: light

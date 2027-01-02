@@ -69,7 +69,7 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, st
 		return harnessx.Result{}, nil
 	}
 
-	return harnessx.Result{Observations: probebase.WithContentType(fetched.Header, true, observation)}, nil
+	return harnessx.Result{Observations: fetched.Proven(probebase.WithContentType(fetched.Header, true, observation))}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))
 
 // effectivePolicy returns the last recognised value of a comma-separated

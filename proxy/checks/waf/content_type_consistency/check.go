@@ -57,6 +57,8 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 	for _, p := range probebase.WAFPayloads {
 		var blocked, passed []string
 		var evidence []string
+		var proof, control *harnessx.Exchange
+		var confidence harnessx.Confidence
 		for i, d := range deliveries {
 			result, err := probebase.ProbeWAF(ctx, sctx, target.URL, d.Build(param, p.Value))
 			if err != nil {
@@ -64,8 +66,20 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			}
 			if probebase.WAFBlocked(controls[i], result) {
 				blocked = append(blocked, d.Name)
-			} else {
+			} else if proof != nil {
 				passed = append(passed, d.Name)
+			} else if level, confirmed := harnessx.ConfirmVerdict("", func() (bool, error) {
+				again, err := probebase.ProbeWAF(ctx, sctx, target.URL, d.Build(param, p.Value))
+				if err != nil {
+					return false, err
+				}
+				return !probebase.WAFBlocked(controls[i], again), nil
+			}); confirmed {
+				passed = append(passed, d.Name)
+				proof, control, confidence = probebase.HeadersOnly(result.Exchange), probebase.HeadersOnly(controls[i].Exchange), level
+			} else {
+				// Passed once, then blocked: no evidence either way.
+				continue
 			}
 			evidence = append(evidence, d.Name+" -> "+status(result))
 		}
@@ -75,6 +89,9 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 
 		label := probebase.WAFCategoryLabel(p.Category)
 		observations = append(observations, harnessx.Observation{
+			Confidence:  confidence,
+			Exchange:    proof,
+			Baseline:    control,
 			Title:       label + " filtering depends on content type",
 			Description: "The " + label + " payload " + p.Value + " was blocked when delivered as " + strings.Join(blocked, ", ") + ", but passed through when delivered as " + strings.Join(passed, ", ") + ". The filter only inspects the content types and encodings it parses, so an attacker can simply choose one it skips.",
 			Evidence:    strings.Join(evidence, "; "),

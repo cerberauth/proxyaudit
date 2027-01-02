@@ -5,6 +5,7 @@ tags:
   - headers
   - scope:resource
 findings: ["cors-misconfiguration", "cors-origin-reflection", "cors-wildcard-origin"]
+confidence: confirmed
 cost:
   requests: 25
   weight: medium

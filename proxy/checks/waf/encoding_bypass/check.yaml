@@ -6,6 +6,7 @@ tags:
   - filtering
   - scope:resource
 findings: ["waf-encoding-bypass"]
+confidence: firm
 cost:
-  requests: 14
+  requests: 18
   weight: medium

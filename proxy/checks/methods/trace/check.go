@@ -43,7 +43,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 
 	var observations []harnessx.Observation
 	for _, method := range methods {
-		status, echoed, err := probe(ctx, sctx, method.name, target.URL)
+		status, echoed, exchange, err := probe(ctx, sctx, method.name, target.URL)
 		if err != nil {
 			return harnessx.Result{Observations: observations, Err: err}, nil
 		}
@@ -51,6 +51,7 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 			continue
 		}
 		observations = append(observations, harnessx.Observation{
+			Exchange:    exchange,
 			Title:       method.name + " method enabled",
 			Description: "The response to a " + method.name + " request echoes the request, headers included, letting a script that can send it read credentials the browser otherwise hides from scripts.",
 			// The echoed body is left out: it holds the request's credentials.
@@ -63,10 +64,10 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 
 // probe reports whether a request with method is echoed back. A transport
 // error counts as not echoed.
-func probe(ctx context.Context, sctx *scanctx.ScanContext, method, url string) (int, bool, error) {
+func probe(ctx context.Context, sctx *scanctx.ScanContext, method, url string) (int, bool, *harnessx.Exchange, error) {
 	req, err := sctx.Request(ctx, method, url, nil)
 	if err != nil {
-		return 0, false, err
+		return 0, false, nil, err
 	}
 	// A TRACE request must not carry content.
 	req.Body, req.GetBody, req.ContentLength = nil, nil, 0
@@ -75,7 +76,7 @@ func probe(ctx context.Context, sctx *scanctx.ScanContext, method, url string) (
 	harnessx.AddRequests(ctx, 1)
 	resp, err := sctx.NoRedirectClient().Do(req)
 	if err != nil {
-		return 0, false, nil
+		return 0, false, nil, nil
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, probebase.MaxBodyBytes))
@@ -84,5 +85,5 @@ func probe(ctx context.Context, sctx *scanctx.ScanContext, method, url string) (
 	// The request line and the marker together tell an echo of the request
 	// from a page that merely reflects a header.
 	echoed := ok && bytes.Contains(body, []byte(marker)) && bytes.Contains(body, []byte(method+" "))
-	return resp.StatusCode, echoed, nil
+	return resp.StatusCode, echoed, probebase.Record(req, resp.StatusCode, resp.Header, nil), nil
 }

@@ -7,6 +7,7 @@
 package pathbypass
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"fmt"
@@ -87,7 +88,21 @@ var Check = checkdef.NewCheck(Def, func(ctx context.Context, target harnessx.Tar
 				continue
 			}
 
+			confidence, confirmed := harnessx.Confirm("", func() (int, bool, error) {
+				again, err := probebase.ProbeRawPath(ctx, sctx, target.URL, http.MethodGet, variant)
+				if err != nil || again.Err != nil {
+					return 0, false, cmp.Or(err, again.Err)
+				}
+				return again.StatusCode, granted(again.StatusCode), nil
+			})
+			if !confirmed {
+				continue
+			}
+
 			observations = append(observations, harnessx.Observation{
+				Confidence:  confidence,
+				Exchange:    probebase.HeadersOnly(result.Exchange),
+				Baseline:    probebase.HeadersOnly(baseline.Exchange),
 				Title:       "Access control bypassed via path normalization at " + path,
 				Description: "GET " + path + " was denied (" + http.StatusText(baseline.StatusCode) + "), but GET " + variant + " — a case/encoding/traversal variant of the same path that a backend commonly normalizes away — succeeded (" + http.StatusText(result.StatusCode) + "). The access control is matching on the raw, unnormalized path instead of the path the backend will actually resolve, letting an attacker reach this endpoint with a differently-formatted request.",
 				Evidence:    "GET " + path + " -> " + http.StatusText(baseline.StatusCode) + "; GET " + variant + " -> " + http.StatusText(result.StatusCode),

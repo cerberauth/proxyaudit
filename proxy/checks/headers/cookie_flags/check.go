@@ -47,7 +47,7 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, st
 		}
 	}
 
-	return harnessx.Result{Observations: probebase.WithContentType(fetched.Header, false, observations...)}, nil
+	return harnessx.Result{Observations: fetched.Proven(probebase.WithContentType(fetched.Header, false, observations...))}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))
 
 // cookies returns the cookies of every Set-Cookie line. A cookie set again

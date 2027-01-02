@@ -5,6 +5,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/cerberauth/harnessx"
+
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
 )
 
@@ -49,5 +51,14 @@ func ProbeRawPath(ctx context.Context, sctx *scanctx.ScanContext, baseURL, metho
 		Header:     fetched.Header,
 		Body:       fetched.Body,
 		Err:        fetched.Err,
+		Exchange:   rawExchange(fetched.Exchange, base.Scheme+"://"+base.Host+rawPath),
 	}, nil
+}
+
+// rawExchange records the request-target as it was written on the wire.
+func rawExchange(exchange *harnessx.Exchange, target string) *harnessx.Exchange {
+	if exchange != nil {
+		exchange.URL = target
+	}
+	return exchange
 }

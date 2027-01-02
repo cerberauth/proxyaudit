@@ -5,6 +5,7 @@ tags:
   - headertrust
   - scope:resource
 findings: ["virtual-host-confusion"]
+confidence: tentative
 cost:
-  requests: 6
+  requests: 11
   weight: medium

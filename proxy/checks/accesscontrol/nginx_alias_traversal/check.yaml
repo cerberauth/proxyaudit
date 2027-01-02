@@ -8,6 +8,7 @@ tags:
 depends_on:
   - "proxy.probe.http_fetch"
 findings: ["nginx-alias-traversal"]
+confidence: confirmed
 cost:
-  requests: 7
+  requests: 14
   weight: medium

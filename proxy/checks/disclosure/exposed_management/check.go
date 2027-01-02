@@ -90,6 +90,7 @@ var Signatures = append([]probebase.PathSignature{
 		Code:        CodeTraefikAPI,
 		FindingID:   findingInterface,
 		Title:       "Traefik API reachable without authentication",
+		Confidence:  harnessx.ConfidenceFirm,
 		Description: "The Traefik API (/api/rawdata) responded successfully without authentication, exposing routing configuration and backend addresses.",
 		Match: func(status int, _ http.Header, body []byte) bool {
 			return status == http.StatusOK && contains(body, "\"routers\"", "\"services\"")
@@ -100,6 +101,7 @@ var Signatures = append([]probebase.PathSignature{
 		Code:        CodeTraefikDashboard,
 		FindingID:   findingInterface,
 		Title:       "Traefik dashboard reachable without authentication",
+		Confidence:  harnessx.ConfidenceFirm,
 		Description: "The Traefik dashboard (/dashboard/) responded successfully without authentication.",
 		Match: func(status int, _ http.Header, body []byte) bool {
 			return status == http.StatusOK && contains(body, "Traefik")
@@ -110,6 +112,7 @@ var Signatures = append([]probebase.PathSignature{
 		Code:        CodeHAProxyStats,
 		FindingID:   findingInterface,
 		Title:       "HAProxy stats page reachable without authentication",
+		Confidence:  harnessx.ConfidenceFirm,
 		Description: "The HAProxy statistics page responded successfully without authentication, exposing backend pool health and traffic details.",
 		Match: func(status int, _ http.Header, body []byte) bool {
 			return status == http.StatusOK && contains(body, "HAProxy Statistics", "haproxy")
@@ -130,6 +133,7 @@ var Signatures = append([]probebase.PathSignature{
 		Code:        CodeEnvoyConfigDump,
 		FindingID:   findingInterface,
 		Title:       "Envoy admin config dump reachable without authentication",
+		Confidence:  harnessx.ConfidenceFirm,
 		Description: "The Envoy admin config dump (/config_dump) responded successfully without authentication, exposing the full runtime configuration.",
 		Match: func(status int, _ http.Header, body []byte) bool {
 			return status == http.StatusOK && contains(body, "\"configs\"", "bootstrap")
@@ -140,6 +144,7 @@ var Signatures = append([]probebase.PathSignature{
 		Code:        CodeEnvoyServerInfo,
 		FindingID:   findingInterface,
 		Title:       "Envoy admin server_info reachable without authentication",
+		Confidence:  harnessx.ConfidenceFirm,
 		Description: "The Envoy admin server_info endpoint responded successfully without authentication, exposing version and uptime information.",
 		Match: func(status int, _ http.Header, body []byte) bool {
 			return status == http.StatusOK && contains(body, "\"version\"", "envoy")
@@ -160,6 +165,7 @@ var Signatures = append([]probebase.PathSignature{
 		Code:        CodeApacheStatus,
 		FindingID:   findingInterface,
 		Title:       "Apache/httpd mod_status reachable without authentication",
+		Confidence:  harnessx.ConfidenceFirm,
 		Description: "The Apache server-status page responded successfully without authentication, exposing worker/request details.",
 		Match: func(status int, _ http.Header, body []byte) bool {
 			return status == http.StatusOK && contains(body, "Server Status", "Apache Server Status")

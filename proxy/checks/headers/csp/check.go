@@ -34,7 +34,7 @@ var Check = checkdef.NewCheck(Def, func(_ context.Context, _ harnessx.Target, st
 	}
 
 	observations := inspect(fetched.Header.Values(headerName))
-	return harnessx.Result{Observations: probebase.WithContentType(fetched.Header, true, observations...)}, nil
+	return harnessx.Result{Observations: fetched.Proven(probebase.WithContentType(fetched.Header, true, observations...))}, nil
 }, checkdef.WithSkip(probebase.SkipUnlessFetched))
 
 func inspect(values []string) []harnessx.Observation {
